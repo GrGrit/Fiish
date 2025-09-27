@@ -29,4 +29,13 @@
             </column>
         </addColumn>
     </changeSet>
+    <changeSet id="2025-27-09 Books table" author="Markus Käpp">
+        <createTable tableName="books">
+            <column name="title" type="text">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="author" type="text"/>
+            <column name="year" type="integer"/>
+        </createTable>
+    </changeSet>
 </databaseChangeLog>

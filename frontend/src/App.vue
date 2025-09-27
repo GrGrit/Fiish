@@ -1,29 +1,24 @@
-<script setup lang="ts">
+<script setup>
 import HelloWorld from './components/HelloWorld.vue'
 import TheWelcome from './components/TheWelcome.vue'
 </script>
 
 <template>
-  <div id="app">
-    <nav>
-      <RouterLink to="/">Home</RouterLink>
-      <RouterLink to="/books">Books</RouterLink> <!-- Your new link -->
-      <RouterLink to="/about">About</RouterLink>
-    </nav>
-
-    <RouterView /> <!-- This renders the matched route's component -->
-  </div>
   <header>
     <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
 
     <div class="wrapper">
       <HelloWorld msg="You did it!" />
+      <nav>
+        <RouterLink to="/">Home</RouterLink>
+        <RouterLink to="/books">Books</RouterLink> <!-- Your new link -->
+        <RouterLink to="/about">About</RouterLink>
+      </nav>
+
     </div>
   </header>
+  <RouterView />
 
-  <main>
-    <TheWelcome />
-  </main>
 </template>
 
 <style scoped>
