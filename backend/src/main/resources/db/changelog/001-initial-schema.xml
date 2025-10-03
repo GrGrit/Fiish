@@ -38,4 +38,18 @@
             <column name="year" type="integer"/>
         </createTable>
     </changeSet>
+    <changeSet id="2025-03-10 Shop item table" author="Markus Käpp">
+        <createTable tableName="shop_item">
+            <column name="id" type="int" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="text">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="description" type="text"/>
+            <column name="price" type="float">
+                <constraints primaryKey="true"/>
+            </column>
+        </createTable>
+    </changeSet>
 </databaseChangeLog>
