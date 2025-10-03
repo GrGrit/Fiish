@@ -3,6 +3,7 @@ import BooksView from '../views/BooksView.vue';
 import HomeView from "@/views/HomeView.vue";
 import AboutView from "@/views/AboutView.vue";
 import ShopView from "@/views/ShopView.vue";
+import SigninView from "@/views/SigninView.vue";
 
 
 const router = createRouter({
@@ -28,6 +29,11 @@ const router = createRouter({
             name: "Shop",
             component: ShopView
         },
+        {
+            path: "/signin",
+            name: "signin",
+            component: SigninView
+        }
     ]
 })
 
