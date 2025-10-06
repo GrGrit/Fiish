@@ -4,6 +4,7 @@ import HomeView from "@/views/HomeView.vue";
 import AboutView from "@/views/AboutView.vue";
 import ShopView from "@/views/ShopView.vue";
 import SigninView from "@/views/SigninView.vue";
+import AdminView from "@/views/AdminView.vue";
 
 
 const router = createRouter({
@@ -34,6 +35,11 @@ const router = createRouter({
             name: "signin",
             component: SigninView
         }
+        {
+            path: "/admin",
+            name: "Admin",
+            component: AdminView
+        },
     ]
 })
 

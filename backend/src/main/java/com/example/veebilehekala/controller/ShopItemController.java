@@ -2,9 +2,14 @@ package com.example.veebilehekala.controller;
 
 import com.example.veebilehekala.service.ShopItemService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -24,6 +29,18 @@ public class ShopItemController {
     @GetMapping("shop")
     public List<ShopItemResponseDto> getAllShopItems() {
         return shopItemService.getAllShopItems();
+    }
+
+    @PostMapping("admin")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ShopItemResponseDto createShopItem(@RequestBody ShopItemDto shopItemDto) {
+        return shopItemService.createShopItem(shopItemDto);
+    }
+
+    @DeleteMapping("admin/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteItem(@PathVariable Integer id) {
+        shopItemService.deleteShopItem(id);
     }
 
 }

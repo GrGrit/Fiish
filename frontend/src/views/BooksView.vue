@@ -44,7 +44,7 @@ const addBook = async () => {
 
 </script>
 <template>
-  <div class="books-container">
+  <div class="admin_shop_container">
     <h1>Employee Management</h1>
     <p>This is where we'll manage employees!</p>
     <form @submit.prevent="addBook">
@@ -85,7 +85,7 @@ const addBook = async () => {
 
 
 <style scoped>
-.books-container {
+.admin_shop_container {
   padding: 20px;
 }
 </style>

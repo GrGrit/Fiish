@@ -15,6 +15,7 @@ import TheWelcome from './components/TheWelcome.vue'
         <RouterLink to="/about">About</RouterLink>
         <RouterLink to="/shop">Shop</RouterLink>
         <RouterLink to="/signin">Signin</RouterLink>
+        <RouterLink to="/admin">Admin</RouterLink>
       </nav>
 
     </div>
