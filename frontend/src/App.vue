@@ -14,6 +14,7 @@ import TheWelcome from './components/TheWelcome.vue'
         <RouterLink to="/books">Books</RouterLink> <!-- Your new link -->
         <RouterLink to="/about">About</RouterLink>
         <RouterLink to="/shop">Shop</RouterLink>
+        <RouterLink to="/admin">Admin</RouterLink>
       </nav>
 
     </div>
