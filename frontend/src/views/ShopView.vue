@@ -24,6 +24,7 @@ onMounted(() => {
 
 </script>
 <template>
+  <div class="shop_view">
 <h1>Here's my Shop!</h1>
   <div v-if="loading">Loading Shop...</div>
   <table v-else-if="shopItem.length > 0">
@@ -45,4 +46,5 @@ onMounted(() => {
     </tbody>
   </table>
   <p v-else>No books found.</p>
+  </div>
 </template>
