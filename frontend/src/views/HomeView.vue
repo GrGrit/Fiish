@@ -1,13 +1,9 @@
 <template>
   <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
-    <div class="wrapper">
-      <HelloWorld msg="Youasdfads did it!" />
-    </div>
+    <h1>Welcome to our exquisite fish store!</h1>
   </header>
 
   <main>
-    <TheWelcome />
   </main>
 </template>
 
