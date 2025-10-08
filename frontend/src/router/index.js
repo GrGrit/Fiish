@@ -3,6 +3,8 @@ import BooksView from '../views/BooksView.vue';
 import HomeView from "@/views/HomeView.vue";
 import AboutView from "@/views/AboutView.vue";
 import ShoppingCartView from "@/views/ShoppingCartView.vue";
+import ShopView from "@/views/ShopView.vue";
+import AdminView from "@/views/AdminView.vue";
 
 
 const router = createRouter({
@@ -28,6 +30,16 @@ const router = createRouter({
             name: "cart",
             component: ShoppingCartView
         }
+        {
+            path: "/shop",
+            name: "Shop",
+            component: ShopView
+        },
+        {
+            path: "/admin",
+            name: "Admin",
+            component: AdminView
+        },
     ]
 })
 
