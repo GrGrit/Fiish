@@ -29,7 +29,7 @@ const router = createRouter({
             path: "/cart",
             name: "cart",
             component: ShoppingCartView
-        }
+        },
         {
             path: "/shop",
             name: "Shop",
