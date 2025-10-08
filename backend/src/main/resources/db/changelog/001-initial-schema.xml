@@ -43,4 +43,18 @@
             </column>
         </createTable>
     </changeSet>
+    <changeSet id="2025-08-10 Shopping cart table" author="Gregor Gritsenko">
+        <createTable tableName="cart_items">
+            <column name="id" type="integer" autoIncrement="true">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="text"/>
+            <column name="price" type="decimal(10,2)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
 </databaseChangeLog>
