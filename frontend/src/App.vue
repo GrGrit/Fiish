@@ -13,6 +13,7 @@ import TheWelcome from './components/TheWelcome.vue'
         <RouterLink to="/">Home</RouterLink>
         <RouterLink to="/books">Books</RouterLink> <!-- Your new link -->
         <RouterLink to="/about">About</RouterLink>
+        <RouterLink to="/cart">Shopping Cart</RouterLink>
       </nav>
 
     </div>
