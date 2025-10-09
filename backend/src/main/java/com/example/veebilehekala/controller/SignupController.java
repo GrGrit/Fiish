@@ -1,6 +1,6 @@
 package com.example.veebilehekala.controller;
 
-import com.example.veebilehekala.mapper.CustomerMapper;
+import com.example.veebilehekala.mapper.SignInRequestMapper;
 import com.example.veebilehekala.repository.Customer;
 import com.example.veebilehekala.service.SignupService;
 import lombok.RequiredArgsConstructor;
@@ -20,18 +20,16 @@ import java.util.List;
 public class SignupController {
 
     private final SignupService signupService;
-    private final CustomerMapper customerMapper;
     private static final Logger log = LoggerFactory.getLogger(SignupController.class);
 
     @PostMapping("signin")
-    public CustomerResponseDto addCustomer(@RequestBody CustomerDto customerDto) {
+    public SignInRequestResponseDto addCustomer(@RequestBody SignInRequestDto customerDto) {
         log.info(customerDto.getName());
-        Customer customer = signupService.addCustomer(customerDto);
-        return customerMapper.mapToDto(customer);
+        return signupService.addCustomer(customerDto);
     }
 
     @GetMapping("signin")
-    public List<CustomerResponseDto> getAllCustomers() {
-        return customerMapper.mapToDto(signupService.getCustomers());
+    public List<SignInRequestResponseDto> getAllCustomers() {
+        return signupService.getCustomers();
     }
 }

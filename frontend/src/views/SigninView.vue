@@ -34,7 +34,7 @@ const addCustomer = async () => {
   customers.value.push(response.data)
 
   Object.assign(newCustomer.value, {name: '', password: ''})
-  alert("SIGNED IN!!!!")
+  alert("Signed in!")
 }
 
 </script>
@@ -62,7 +62,7 @@ const addCustomer = async () => {
         </tr>
         </tbody>
       </table>
-      <p v-else>No customers :/</p>
+      <p v-else>No customers/</p>
     </div>
   </div>
 </template>
