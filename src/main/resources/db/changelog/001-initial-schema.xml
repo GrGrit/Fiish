@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="2025-09-09 Employee tabel" author="Greg">
+        <createTable tableName="employee">
+            <column name="id" type="integer" autoIncrement="true">
+                    <constraints primaryKey="true"/>
+            </column>
+            <column name="name" type="text"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="2025-09-09 organization tabel" author="Gregor">
+        <createTable tableName="organization">
+            <column name="id" type="integer" autoIncrement="true">
+                <constraints primaryKey="true"/></column>
+            <column name="name" type="text"/>
+            <column name="address" type="text"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="2025-09-09 add organization id column" author="Grex">
+        <addColumn tableName="employee">
+            <column name="organization_id" type="integer">
+                <constraints foreignKeyName="fk_employee_organization"
+                             references="organization(id)"/>
+            </column>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>
