@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from "@/views/HomeView.vue";
 import ShoppingCartView from "@/views/ShoppingCartView.vue";
 import ShopView from "@/views/ShopView.vue";
+import SigninView from "@/views/SigninView.vue";
 import AdminView from "@/views/AdminView.vue";
 
 
@@ -22,6 +23,11 @@ const router = createRouter({
             path: "/shop",
             name: "Shop",
             component: ShopView
+        },
+        {
+            path: "/signin",
+            name: "signin",
+            component: SigninView
         },
         {
             path: "/admin",
