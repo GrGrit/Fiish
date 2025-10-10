@@ -1,4 +1,4 @@
-package com.example.veebilehekala.controller;
+package com.example.veebilehekala.controller.signIn;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

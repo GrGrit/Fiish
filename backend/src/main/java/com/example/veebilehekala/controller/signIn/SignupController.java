@@ -1,7 +1,5 @@
-package com.example.veebilehekala.controller;
+package com.example.veebilehekala.controller.signIn;
 
-import com.example.veebilehekala.mapper.SignInRequestMapper;
-import com.example.veebilehekala.repository.Customer;
 import com.example.veebilehekala.service.SignupService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;

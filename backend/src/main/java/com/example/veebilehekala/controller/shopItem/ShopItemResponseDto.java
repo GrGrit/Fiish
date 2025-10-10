@@ -1,4 +1,4 @@
-package com.example.veebilehekala.controller;
+package com.example.veebilehekala.controller.shopItem;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

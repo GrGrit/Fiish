@@ -1,4 +1,4 @@
-package com.example.veebilehekala.controller;
+package com.example.veebilehekala.controller.cartItem;
 
 import java.math.BigDecimal;
 import lombok.Data;

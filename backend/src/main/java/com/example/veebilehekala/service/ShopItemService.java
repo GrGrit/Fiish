@@ -1,7 +1,7 @@
 package com.example.veebilehekala.service;
 
-import com.example.veebilehekala.controller.ShopItemDto;
-import com.example.veebilehekala.controller.ShopItemResponseDto;
+import com.example.veebilehekala.controller.shopItem.ShopItemDto;
+import com.example.veebilehekala.controller.shopItem.ShopItemResponseDto;
 import com.example.veebilehekala.mapper.ShopItemMapper;
 import com.example.veebilehekala.repository.ShopItem;
 import com.example.veebilehekala.repository.ShopItemRepository;

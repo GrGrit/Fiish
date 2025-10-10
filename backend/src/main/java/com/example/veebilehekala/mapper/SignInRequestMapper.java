@@ -1,6 +1,6 @@
 package com.example.veebilehekala.mapper;
 
-import com.example.veebilehekala.controller.SignInRequestResponseDto;
+import com.example.veebilehekala.controller.signIn.SignInRequestResponseDto;
 import com.example.veebilehekala.repository.Customer;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;

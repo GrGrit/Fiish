@@ -1,7 +1,7 @@
 package com.example.veebilehekala.service;
 
-import com.example.veebilehekala.controller.SignInRequestDto;
-import com.example.veebilehekala.controller.SignInRequestResponseDto;
+import com.example.veebilehekala.controller.signIn.SignInRequestDto;
+import com.example.veebilehekala.controller.signIn.SignInRequestResponseDto;
 import com.example.veebilehekala.mapper.SignInRequestMapper;
 import com.example.veebilehekala.repository.Customer;
 import com.example.veebilehekala.repository.SignInRepository;

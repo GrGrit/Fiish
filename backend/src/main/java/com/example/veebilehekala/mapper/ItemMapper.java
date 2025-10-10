@@ -1,6 +1,6 @@
 package com.example.veebilehekala.mapper;
 
-import com.example.veebilehekala.controller.ItemResponseDto;
+import com.example.veebilehekala.controller.cartItem.ItemResponseDto;
 import com.example.veebilehekala.repository.Item;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

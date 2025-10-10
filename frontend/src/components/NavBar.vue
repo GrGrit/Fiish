@@ -14,6 +14,7 @@
       <router-link class="auth-link" to="/admin">Admin</router-link>
       <router-link class="auth-link" to="/shop">Shop</router-link>
       <router-link class="auth-link" to="/cart">Shopping Cart</router-link>
+      <router-link class="auth-link" to="/signin">Sign in</router-link>
 
     </div>
   </nav>
