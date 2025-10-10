@@ -9,6 +9,7 @@
       <nav>
         <RouterLink to="/">Home</RouterLink>
         <RouterLink to="/shop">Shop</RouterLink>
+        <RouterLink to="/signin">Signin</RouterLink>
         <RouterLink to="/admin">Admin</RouterLink>
         <RouterLink to="/cart">Shopping Cart</RouterLink>
       </nav>
