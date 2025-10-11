@@ -1,0 +1,48 @@
+<script setup>
+import {ref, onMounted, reactive} from 'vue';
+import apiClient from "@/services/api.js";
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+
+const customer = reactive({
+  username: '',
+  password: ''
+})
+
+const login = async () => {
+  try {
+    console.log(customer.username)
+    const response = await apiClient.post("/login", customer)
+    alert("Logged in")
+    router.push('/')
+  } catch (err) {
+    if (err.response) {
+      alert(`Failed signin: ${err.response.data}`)
+    } else {
+      alert(`Failed signin: ${err.message}`)
+    }
+  }
+}
+
+</script>
+
+<template>
+<div>
+  <h2>Login</h2>
+  <form @submit.prevent="login">
+    <input v-model="customer.username" type="text" placeholder="username" required>
+    <input v-model="customer.password" type="text" placeholder="password" required>
+    <button type="submit">Login</button>
+  </form>
+  <div>
+    <p>Dont have an account?</p>
+    <p>Sign in here <router-link to="/signin">Create account</router-link></p>
+  </div>
+</div>
+
+</template>
+
+<style>
+
+</style>
