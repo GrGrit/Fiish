@@ -4,11 +4,8 @@ import com.example.veebilehekala.service.SignupService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -21,6 +18,7 @@ public class SignupController {
     private static final Logger log = LoggerFactory.getLogger(SignupController.class);
 
     @PostMapping("signin")
+    @ResponseStatus(HttpStatus.CREATED)
     public SignInRequestResponseDto addCustomer(@RequestBody SignInRequestDto customerDto) {
         log.info(customerDto.getName());
         return signupService.addCustomer(customerDto);
