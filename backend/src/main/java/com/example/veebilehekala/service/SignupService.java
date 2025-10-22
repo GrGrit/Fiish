@@ -1,6 +1,7 @@
 package com.example.veebilehekala.service;
 
 import com.example.veebilehekala.controller.signIn.LoginRequestDto;
+import com.example.veebilehekala.controller.signIn.ProfileDto;
 import com.example.veebilehekala.controller.signIn.SignInRequestDto;
 import com.example.veebilehekala.controller.signIn.SignInRequestResponseDto;
 import com.example.veebilehekala.mapper.CustomerMapper;
@@ -41,6 +42,12 @@ public class SignupService {
 
         String token = jwtTokenService.generateToken(customer);
         return new SignInRequestResponseDto(token);
+    }
+
+    public ProfileDto getCurrentUser(String username) {
+        Customer customer = customerRepository.findByUsernameIgnoreCase(username).get();
+
+        return signInRequestMapper.mapToDtoProfile(customer);
     }
 
 }

@@ -10,6 +10,24 @@ const customer = reactive({
   password: ''
 })
 
+const profile = reactive({
+  name: '',
+  userId: ''
+})
+
+const fetchNameAndId = async () => {
+  if (localStorage.getItem('user-token') != null) {
+    const response = await apiClient.get("/me", localStorage.getItem('user-token'))
+    profile.name = response.data.username
+    profile.userId = response.data.id
+  }
+}
+
+onMounted(() => {
+  fetchNameAndId()
+})
+
+
 const login = async () => {
   try {
     console.log(customer.username)
@@ -41,6 +59,12 @@ const login = async () => {
   <div>
     <p>Dont have an account?</p>
     <p>Sign in here <router-link to="/signin">Create account</router-link></p>
+  </div>
+  <div v-if="profile != null">
+    <p>
+      {{profile.name}}
+      {{profile.userId}}
+    </p>
   </div>
 </div>
 
