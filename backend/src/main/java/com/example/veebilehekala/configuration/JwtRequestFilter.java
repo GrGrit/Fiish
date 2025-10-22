@@ -1,5 +1,6 @@
 package com.example.veebilehekala.configuration;
 
+import com.example.veebilehekala.repository.Customer;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -19,7 +20,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import javax.crypto.SecretKey;
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Component
@@ -61,7 +64,5 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         return Optional.ofNullable(request.getHeader("Authorization"))
                 .filter(header -> header.startsWith("Bearer "))
                 .map(header -> header.substring(7)); // "Bearer " is 7 chars}
-
-
     }
 }

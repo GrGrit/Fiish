@@ -11,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -21,12 +20,16 @@ public class SignupService {
     private final SignInRequestMapper signInRequestMapper;
     private final CustomerMapper customerMapper;
     private final PasswordEncoder passwordEncoder;
+    private final JwtTokenService jwtTokenService;
 
     public SignInRequestResponseDto addCustomer(SignInRequestDto signInRequestDto) {
         Customer customer = customerMapper.mapToCustomer(signInRequestDto);
         customer.setPassword(passwordEncoder.encode(signInRequestDto.getPassword()));
         customerRepository.save(customer);
-        return signInRequestMapper.mapToDto(customer);
+
+        String token = jwtTokenService.generateToken(customer);
+
+        return new SignInRequestResponseDto(token);
     }
 
     public SignInRequestResponseDto checkLogin(LoginRequestDto loginRequestDto) {
@@ -36,7 +39,8 @@ public class SignupService {
             throw new RuntimeException("Invalid passowrd");
         }
 
-        // String token = generateToken(customer)
-        return new SignInRequestResponseDto(customer.getName());
+        String token = jwtTokenService.generateToken(customer);
+        return new SignInRequestResponseDto(token);
     }
+
 }

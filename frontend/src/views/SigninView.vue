@@ -21,9 +21,10 @@ const newCustomer = reactive({
 
 const addCustomer = async () => {
   try {
-    const response = await apiClient.post('/signin', newCustomer)
-    customers.value.push(response.data)
-
+    const response = await apiClient.post('/public/signin', newCustomer)
+    const token = response.data.token
+    localStorage.setItem('user-token', token)
+    apiClient.defaults.headers.common['Authorization'] = "Bearer " + token
     Object.assign(newCustomer, {name: '', username: '', email: '', password: ''})
     alert("Signed in")
     router.push('/')

@@ -18,22 +18,22 @@ public class SignupController {
     private final SignupService signupService;
     private static final Logger log = LoggerFactory.getLogger(SignupController.class);
 
-    @PostMapping("signin")
+    @PostMapping("public/signin")
     public ResponseEntity<?> addCustomer(@RequestBody SignInRequestDto signInRequestDto) {
         try {
             SignInRequestResponseDto response = signupService.addCustomer(signInRequestDto);
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok().body(response);
         } catch (RuntimeException e) {
             return ResponseEntity.status(401).body("Something went wrong (:");
         }
     }
 
-    @PostMapping("login")
+    @PostMapping("public/login")
     public ResponseEntity<?> customerLogin(@RequestBody LoginRequestDto loginRequestDto) {
         try {
             log.info(String.valueOf(loginRequestDto.getUsername()));
             SignInRequestResponseDto response = signupService.checkLogin(loginRequestDto);
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok().body(response);
         } catch (RuntimeException e) {
             return ResponseEntity.status(401).body("Invalid username or password");
         }

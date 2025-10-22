@@ -13,7 +13,10 @@ const customer = reactive({
 const login = async () => {
   try {
     console.log(customer.username)
-    const response = await apiClient.post("/login", customer)
+    const response = await apiClient.post("/public/login", customer)
+    const token = response.data.token
+    localStorage.setItem('user-token', token)
+    apiClient.defaults.headers.common['Authorization'] = "Bearer " + token
     alert("Logged in")
     router.push('/')
   } catch (err) {
