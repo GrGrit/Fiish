@@ -22,6 +22,16 @@ onMounted(() => {
   fetchShopItems()
 })
 
+const addItemToCart = async (id) => {
+  try {
+    await apiClient.post(`/cart/add/${id}`)
+    alert("Item added to cart!")
+  } catch (err) {
+    console.error('Error adding to cart:', err)
+    alert("Failed to add item to cart")
+  }
+}
+
 </script>
 <template>
   <div class="shop_view">
@@ -42,6 +52,9 @@ onMounted(() => {
       <td>{{ item.name }}</td>
       <td>{{ item.description }}</td>
       <td>{{ item.price }}</td>
+      <td>
+        <button @click="addItemToCart(item.id)">Add to cart</button>
+      </td>
     </tr>
     </tbody>
   </table>

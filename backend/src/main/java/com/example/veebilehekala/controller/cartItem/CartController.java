@@ -13,26 +13,50 @@ import java.util.List;
 public class CartController {
 
     private final CartService cartService;
+    private static final Long HARDCODED_USER_ID = 1L;
 
-    @GetMapping("items/{itemId}")
-    public ItemResponseDto getItem(@PathVariable Integer itemId){
-        return cartService.getItem(itemId);
+    // Easy solution (because user id is hardcoded)
+    @GetMapping("/cart")
+    public List<CartItemResponseDto> getCart() {
+        return cartService.getCartByUserId(HARDCODED_USER_ID);
     }
 
-    @GetMapping("items")
-    public List<ItemResponseDto> getItems() {
-        return cartService.getAllItems();
-    }
-
-    @DeleteMapping("items/{itemId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteItem(@PathVariable Integer itemId){
-        cartService.deleteItem(itemId);
-    }
-
-    @PostMapping("items")
+    // Easy solution (because user id is hardcoded)
+    @PostMapping("/cart/add/{shopItemId}")
     @ResponseStatus(HttpStatus.CREATED)
-    public ItemResponseDto addItem(@RequestBody ItemDto item) {
-        return cartService.createItem(item);
+    public CartItemResponseDto addToCartSimple(@PathVariable Integer shopItemId) {
+        AddToCartDto dto = new AddToCartDto();
+        dto.setShopItemId(shopItemId);
+        dto.setUserId(HARDCODED_USER_ID);
+        dto.setQuantity(1);
+        return cartService.addToCart(dto);
+    }
+
+    @PostMapping("/cart")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CartItemResponseDto addToCart(@RequestBody AddToCartDto dto) {
+        return cartService.addToCart(dto);
+    }
+
+    @GetMapping("/user/{userId}")
+    public List<CartItemResponseDto> getUserCart(@PathVariable Long userId) {
+        return cartService.getCartByUserId(userId);
+    }
+
+    @GetMapping("/cart/{id}")
+    public CartItemResponseDto getCartItemById(@PathVariable Integer id) {
+        return cartService.getCartItemById(id);
+    }
+
+    @DeleteMapping("/cart/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCartItem(@PathVariable Integer id) {
+        cartService.deleteCartItem(id);
+    }
+
+    @DeleteMapping("/user/{userId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void clearCart(@PathVariable Long userId) {
+        cartService.clearCart(userId);
     }
 }
