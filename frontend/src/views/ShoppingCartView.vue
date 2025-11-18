@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted} from 'vue'
+import {ref, onMounted, computed} from 'vue'
 import apiClient from '@/services/api'
 
 const items = ref([])
@@ -13,9 +13,6 @@ const fetchItems = async () => {
     const response = await apiClient.get('/cart')
     items.value = response.data
     console.log('Loaded cart items:', items.value)
-  } catch (err) {
-    error.value = 'Failed to load items in cart'
-    console.error('Error fetching cart:', err)
   } finally {
     loading.value = false
   }
@@ -33,46 +30,229 @@ const removeItem = async (id) => {
   }
 }
 
+const subtotal = computed(() => {
+  return items.value.reduce((sum, item) => sum + (item.price || 0), 0)
+})
+
 onMounted(() => {
   fetchItems()
 })
-
 </script>
 
 <template>
-  <div class="items-container">
-    <h1>Shopping Cart</h1>
-    <div v-if="error" class="error">{{ error }}</div>
+  <div class="cart-container">
+    <div class="cart-main">
+      <div class="cart-header">
+        <h1>Shopping Cart</h1>
+        <span class="item-count">{{ items.length }} item{{ items.length !== 1 ? 's' : '' }}</span>
+      </div>
 
-    <div v-if="loading">Loading items...</div>
-    <div v-else-if="items.length > 0">
-      <table>
-        <thead>
-        <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Description</th>
-          <th>Price</th>
-          <th>Actions</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr v-for="item in items" :key="item.id">
-          <td>{{ item.id }}</td>
-          <td>{{ item.name }}</td>
-          <td>{{ item.description }}</td>
-          <td>€{{ item.price?.toFixed(2) }}</td>
-          <td>
-            <button @click="removeItem(item.id)">Remove</button>
-          </td>
-        </tr>
-        </tbody>
-      </table>
+      <div v-if="error" class="error-message">{{ error }}</div>
+
+      <div v-if="loading" class="loading">
+        <div class="spinner"></div>
+        Loading your cart...
+      </div>
+
+      <div v-else-if="items.length > 0" class="cart-items">
+        <div v-for="item in items" :key="item.id" class="cart-item">
+          <div class="item-image">
+            <div class="placeholder-image">📦</div>
+          </div>
+
+          <div class="item-details">
+            <h3 class="item-name">{{ item.name }}</h3>
+            <p class="item-description">{{ item.description }}</p>
+            <p class="item-stock">In Stock</p>
+            <button @click="removeItem(item.id)" class="remove-btn">Remove</button>
+          </div>
+
+          <div class="item-price">
+            <span class="price">€{{ item.price?.toFixed(2) }}</span>
+          </div>
+        </div>
+        <div class="total-amount"> Total: €{{ subtotal.toFixed(2) }}</div>
+      </div>
+
+      <div v-else class="empty-cart">
+        <div class="empty-icon">🎣</div>
+        <h2>Your Fiish shopping cart is empty</h2>
+        <p>Add items to get started!</p>
+      </div>
     </div>
-    <p v-else>No items in cart.</p>
   </div>
 </template>
 
 <style scoped>
 
+.cart-container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.cart-main {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.cart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #006994;
+}
+
+.cart-header h1 {
+  font-size: 28px;
+  font-weight: 400;
+  color: #111827;
+}
+
+.item-count {
+  color: #2a2a2a;
+  font-size: 28px;
+}
+
+.cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid #006994;
+  border-radius: 8px;
+  transition: box-shadow 0.2s;
+}
+
+.cart-item:hover {
+  box-shadow: 8px 8px #d1d1d1;
+}
+
+.item-image {
+  width: 120px;
+  height: 120px;
+  background: #006994;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder-image {
+  font-size: 48px;
+}
+
+.item-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-name {
+  font-size: 18px;
+  font-weight: 500;
+  color: #000000;
+  margin: 0;
+}
+
+.item-description {
+  color: #000000;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.item-stock {
+  color: #007600;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.remove-btn {
+  border: none;
+  background: none;
+  color: #0066c0;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+  width: fit-content;
+  text-align: left;
+}
+
+.remove-btn:hover {
+  color: #c45500;
+  text-decoration: underline;
+}
+
+.item-price {
+  display: flex;
+  align-items: start;
+  padding-top: 4px;
+}
+
+.price {
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.total-amount {
+  font-size: 18px;
+  font-weight: 900;
+  color: #b12704;
+  text-align: right;
+}
+
+.empty-cart {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-icon {
+  font-size: 80px;
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+
+.empty-cart h2 {
+  font-size: 24px;
+  font-weight: 400;
+  color: #111827;
+  margin: 0 0 8px 0;
+}
+
+.empty-cart p {
+  color: #6b7280;
+  margin: 0;
+}
+
+@media (max-width: 968px) {
+  .cart-container {
+    padding: 0 10px;
+  }
+
+  .cart-item {
+    grid-template-columns: 80px 1fr;
+  }
+
+  .item-price {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .item-image {
+    width: 80px;
+    height: 80px;
+  }
+}
 </style>
