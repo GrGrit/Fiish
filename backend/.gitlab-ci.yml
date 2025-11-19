@@ -4,7 +4,6 @@ stages:
 
 variables:
   DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: "/certs"
   IMAGE_NAME: sandro321/veebilehekala
   IMAGE_TAG: latest
 
@@ -13,12 +12,18 @@ build-backend:
   stage: build
   image: docker:24
   services:
-    - docker:24-dind
-  cache: {}  # Disable cache to save disk space
+    - name: docker:24-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  cache: {} # Disable cache to save disk space
   before_script:
     - apk add --no-cache docker-cli
+    - docker info
     - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
   script:
+    - cd backend
     - docker run --rm -v "$CI_PROJECT_DIR/backend":/app -w /app eclipse-temurin:21-jdk-alpine sh -c "chmod +x gradlew && ./gradlew bootJar --no-daemon"
     - docker build -t $IMAGE_NAME:$IMAGE_TAG .
     - docker push $IMAGE_NAME:$IMAGE_TAG
@@ -45,6 +50,7 @@ deploy-backend:
     - chmod 644 ~/.ssh/known_hosts
   script:
     - |
+      cd backend
       scp docker-compose.yml $SERVER_USER@$SERVER_HOST:/opt/veebilehekala/docker-compose.yml
       # Deploy with environment variables from GitLab
       ssh $SERVER_USER@$SERVER_HOST << EOF
