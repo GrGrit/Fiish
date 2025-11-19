@@ -1,68 +1,48 @@
 stages:
   - build
+  - dockerize
   - deploy
 
 variables:
-  DOCKER_DRIVER: overlay2
-  IMAGE_NAME: sandro321/veebilehekala
-  IMAGE_TAG: latest
+  DOCKER_REGISTRY: "docker.io"
+  DOCKER_IMAGE_NAME: "sandro321/veebilehekala"
 
-# Build JAR, Docker image and push to Docker Hub
-build-backend:
+build:
   stage: build
-  image: docker:24
-  services:
-    - name: docker:24-dind
-      alias: docker
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-  cache: {} # Disable cache to save disk space
-  before_script:
-    - apk add --no-cache docker-cli
-    - docker info
-    - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
+  image: gradle:jdk21
   script:
-    - cd backend
-    - docker run --rm -v "$CI_PROJECT_DIR/backend":/app -w /app eclipse-temurin:21-jdk-alpine sh -c "chmod +x gradlew && ./gradlew bootJar --no-daemon"
-    - docker build -t $IMAGE_NAME:$IMAGE_TAG .
-    - docker push $IMAGE_NAME:$IMAGE_TAG
-    # Cleanup to free disk space
-    - docker rmi $IMAGE_NAME:$IMAGE_TAG || true
-    - docker system prune -af --volumes || true
-  after_script:
-    - docker system prune -af --volumes || true
-  only:
-    - main
-    - master
+    - chmod +x ./gradlew
+    - ./gradlew clean build
+  artifacts:
+    paths:
+      - build/libs/*.jar
 
-# Deploy to server
-deploy-backend:
+dockerize:
+  stage: dockerize
+  image: docker:latest
+  services:
+    - docker:dind
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - |
+      echo "DOCKER_REGISTRY: $DOCKER_REGISTRY"
+      echo "DOCKER_IMAGE: $DOCKER_IMAGE"
+      echo "CI_COMMIT_SHORT_SHA: $CI_COMMIT_SHORT_SHA"
+      docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD $DOCKER_REGISTRY
+      docker build -t $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA .
+      docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA
+      docker tag $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
+      docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
+
+deploy:
   stage: deploy
   image: alpine:latest
   before_script:
-    - apk add --no-cache openssh-client docker-cli
+    - apk add --no-cache openssh-client
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - ssh-keyscan -H $SERVER_HOST >> ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
   script:
-    - |
-      cd backend
-      scp docker-compose.yml $SERVER_USER@$SERVER_HOST:/opt/veebilehekala/docker-compose.yml
-      # Deploy with environment variables from GitLab
-      ssh $SERVER_USER@$SERVER_HOST << EOF
-        cd /opt/veebilehekala || (mkdir -p /opt/veebilehekala && cd /opt/veebilehekala)
-        docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
-        docker pull $IMAGE_NAME:$IMAGE_TAG
-        POSTGRES_USER=$POSTGRES_USER POSTGRES_PASSWORD=$POSTGRES_PASSWORD POSTGRES_DB=$POSTGRES_DB docker-compose up -d --force-recreate
-        docker system prune -f
-      EOF
-  environment:
-    name: production
-    url: http://$SERVER_HOST:8080
-  only:
-    - main
-    - master
+    - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "cd /opt/iti0302 && docker pull $DOCKER_IMAGE && docker-compose down && docker-compose up -d"
