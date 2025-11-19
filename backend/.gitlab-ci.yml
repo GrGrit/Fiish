@@ -11,11 +11,12 @@ build:
   stage: build
   image: gradle:jdk21
   script:
+    - cd backend
     - chmod +x ./gradlew
     - ./gradlew clean build -x test
   artifacts:
     paths:
-      - build/libs/*.jar
+      - backend/build/libs/*.jar
 dockerize:
   stage: dockerize
   image: docker:latest
@@ -29,6 +30,7 @@ dockerize:
       echo "DOCKER_IMAGE: $DOCKER_IMAGE"
       echo "CI_COMMIT_SHORT_SHA: $CI_COMMIT_SHORT_SHA"
       docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD $DOCKER_REGISTRY
+      cd backend
       docker build -t $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA .
       docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA
       docker tag $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
