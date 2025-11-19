@@ -20,7 +20,7 @@ html, body {
   height: 100%;
   width: 100%;
   font-family: Arial, sans-serif;
-  background-color: #2a2a2a;
+  background-color: #f3ffeb;
 }
 
 #app {
