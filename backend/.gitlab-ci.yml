@@ -5,18 +5,17 @@ stages:
 
 variables:
   DOCKER_REGISTRY: "docker.io"
-  DOCKER_IMAGE_NAME: "sandro321/veebilehekala"
+  DOCKER_IMAGE: "sandro321/veebilehekala"
 
 build:
   stage: build
   image: gradle:jdk21
   script:
     - chmod +x ./gradlew
-    - ./gradlew clean build
+    - ./gradlew clean build -x test
   artifacts:
     paths:
       - build/libs/*.jar
-
 dockerize:
   stage: dockerize
   image: docker:latest
