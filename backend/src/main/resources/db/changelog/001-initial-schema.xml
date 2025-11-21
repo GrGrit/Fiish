@@ -24,7 +24,9 @@
             <column name="name" type="text">
                 <constraints nullable="false"/>
             </column>
-            <column name="description" type="text"/>
+            <column name="description" type="text">
+                <constraints nullable="false"/>
+            </column>
             <column name="price" type="float">
                 <constraints nullable="false"/>
             </column>

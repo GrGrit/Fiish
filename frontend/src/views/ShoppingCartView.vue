@@ -10,7 +10,7 @@ const fetchItems = async () => {
   loading.value = true
   error.value = null
   try {
-    const response = await apiClient.get('/cart')
+    const response = await apiClient.get('cart')
     items.value = response.data
     console.log('Loaded cart items:', items.value)
   } finally {
@@ -21,7 +21,7 @@ const fetchItems = async () => {
 const removeItem = async (id) => {
   if (confirm('Remove this item from cart?')) {
     try {
-      await apiClient.delete(`/cart/${id}`)
+      await apiClient.delete(`cart/${id}`)
       await fetchItems()
     } catch (err) {
       console.error('Error removing item:', err)

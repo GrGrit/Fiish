@@ -63,15 +63,11 @@ public class CartService {
     }
 
     public Long getUserIdFromAuth(Authentication authentication) {
-        if (authentication == null || authentication.getName() == null) {
-            throw new RuntimeException("User not authenticated");
-        }
         String username = authentication.getName();
         return signInRepository.findByUsernameIgnoreCase(username)
                 .orElseThrow(() -> new RuntimeException("User not found"))
                 .getId();
     }
-
 }
 
 
