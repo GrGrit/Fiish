@@ -2,10 +2,9 @@ package com.example.veebilehekala.service;
 
 import com.example.veebilehekala.controller.cartItem.AddToCartDto;
 import com.example.veebilehekala.controller.cartItem.CartItemResponseDto;
-import com.example.veebilehekala.controller.shopItem.ShopItemResponseDto;
 import com.example.veebilehekala.mapper.CartItemMapper;
-import com.example.veebilehekala.repository.CartItem;
-import com.example.veebilehekala.repository.CartItemRepository;
+import com.example.veebilehekala.repository.*;
+import org.springframework.security.core.Authentication;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,26 +17,30 @@ import java.util.Optional;
 public class CartService {
 
     private final CartItemRepository cartItemRepository;
-    private final ShopItemService shopItemService;
+    private final ShopItemRepository shopItemRepository;
+    private final SignInRepository signInRepository;
     private final CartItemMapper cartItemMapper;
 
     @Transactional
-    public CartItemResponseDto addToCart(AddToCartDto dto) {
-        ShopItemResponseDto shopItem = shopItemService.getShopItemById(dto.getShopItemId());
+    public CartItemResponseDto addToCart(Long userId,AddToCartDto dto) {
+        ShopItem shopItem = shopItemRepository.findById(dto.getShopItemId())
+                .orElseThrow(() -> new IllegalArgumentException("Shop item not found"));
 
         Optional<CartItem> existingItem = cartItemRepository
-                .findByUserIdAndShopItemId(dto.getUserId(), dto.getShopItemId());
+                .findByUserIdAndShopItemId(userId, dto.getShopItemId());
 
         if (existingItem.isPresent()) {
             CartItem cartItem = existingItem.get();
             cartItem.setQuantity(cartItem.getQuantity() + dto.getQuantity());
             CartItem updated = cartItemRepository.save(cartItem);
             return cartItemMapper.toResponseDto(updated);
-        } else {
-            CartItem cartItem = cartItemMapper.fromShopItem(shopItem, dto.getUserId(), dto.getQuantity());
-            CartItem saved = cartItemRepository.save(cartItem);
-            return cartItemMapper.toResponseDto(saved);
         }
+        CartItem cartItem = new CartItem();
+        cartItem.setUserId(userId);
+        cartItem.setShopItem(shopItem);
+        cartItem.setQuantity(dto.getQuantity());
+        CartItem saved = cartItemRepository.save(cartItem);
+        return cartItemMapper.toResponseDto(saved);
     }
 
     public List<CartItemResponseDto> getCartByUserId(Long userId) {
@@ -47,21 +50,22 @@ public class CartService {
                 .toList();
     }
 
-    public CartItemResponseDto getCartItemById(Integer id) {
-        CartItem item = cartItemRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Cart item not found with id: " + id));
-        return cartItemMapper.toResponseDto(item);
-    }
-
-    public void deleteCartItem(Integer id) {
+    public void deleteCartItem(Long userId ,Integer id) {
         if (!cartItemRepository.existsById(id)) {
             throw new IllegalArgumentException("Cart item with id " + id + " does not exist");
         }
-        cartItemRepository.deleteById(id);
+        cartItemRepository.deleteByUserIdAndShopItemId(userId, id);
     }
 
     @Transactional
     public void clearCart(Long userId) {
         cartItemRepository.deleteByUserId(userId);
+    }
+
+    public Long getUserIdFromAuth(Authentication authentication) {
+        String username = authentication.getName();
+        return signInRepository.findByUsernameIgnoreCase(username)
+                .orElseThrow(() -> new RuntimeException("User not found"))
+                .getId();
     }
 }
