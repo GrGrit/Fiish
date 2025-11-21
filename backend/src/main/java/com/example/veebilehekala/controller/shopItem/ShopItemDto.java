@@ -8,4 +8,7 @@ public class ShopItemDto {
     private String name;
     private String description;
     private float price;
+    private Integer category_id;
+    private String categoryName;
+
 }

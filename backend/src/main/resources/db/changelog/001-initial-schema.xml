@@ -5,20 +5,38 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
 
+
+    <changeSet id="2025-21-11 Category table" author="Markus Käpp">
+        <createTable tableName="category">
+            <column name="id" type="int" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="text">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
     <changeSet id="2025-03-10 Shop item table" author="Markus Käpp">
         <createTable tableName="shop_item">
             <column name="id" type="int" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="name" type="text">
-                <constraints primaryKey="true"/>
+                <constraints nullable="false"/>
             </column>
             <column name="description" type="text"/>
             <column name="price" type="float">
-                <constraints primaryKey="true"/>
+                <constraints nullable="false"/>
             </column>
+            <column name="category_id" type="int">
+                <constraints nullable="false"
+                             foreignKeyName="fk_shop_item_category"
+                             references="category(id)" />
+            </column>
+            <column name="category_name" type="text"/>
         </createTable>
     </changeSet>
+
     <changeSet id="2025-08-10 Shopping cart table" author="Gregor Gritsenko">
         <createTable tableName="cart_items">
             <column name="id" type="integer" autoIncrement="true">
@@ -30,24 +48,23 @@
             <column name="shop_item_id" type="integer">
                 <constraints nullable="false"/>
             </column>
-            <column name="name" type="varchar(255)">
-                <constraints nullable="false"/>
-            </column>
-            <column name="description" type="text"/>
-            <column name="price" type="decimal(10,2)">
-                <constraints nullable="false"/>
-            </column>
             <column name="quantity" type="integer" defaultValue="1">
                 <constraints nullable="false"/>
             </column>
         </createTable>
+        <addForeignKeyConstraint
+                baseTableName="cart_items"
+                baseColumnNames="shop_item_id"
+                constraintName="fk_cart_item_shop_item"
+                referencedTableName="shop_item"
+                referencedColumnNames="id"
+                onDelete="CASCADE"/>
         <createIndex tableName="cart_items" indexName="idx_cart_user_id">
             <column name="user_id"/>
         </createIndex>
-
         <addUniqueConstraint tableName="cart_items"
                              columnNames="user_id, shop_item_id"
-                             constraintName="unique_item"/>
+                             constraintName="unique_user_item"/>
     </changeSet>
     <changeSet id="2025-11-10 Customer" author="Sander">
         <createTable tableName="customer">
@@ -68,4 +85,5 @@
             </column>
         </createTable>
     </changeSet>
+
 </databaseChangeLog>

@@ -22,14 +22,30 @@ public class ShopItemService {
         return shopItemMapper.mapToDto(shopitem);
     }
 
-    public List<ShopItemResponseDto> getAllShopItems() {
-        return shopItemRepository.findAll().stream()
+    public List<ShopItemResponseDto> getAllShopItems(Double min, Double max) {
+        List<ShopItemResponseDto> items = shopItemRepository.findAll().stream()
                 .map(shopItemGet -> new ShopItemResponseDto(shopItemGet.getId()
                         , shopItemGet.getName()
                         , shopItemGet.getDescription()
-                        , shopItemGet.getPrice()))
+                        , shopItemGet.getPrice()
+                , shopItemGet.getCategory_id(),
+                        shopItemGet.getCategoryName()))
                 .toList();
 
+        if (min == null && max == null) {
+            return items; // no filter → return all
+        }
+
+        if (min == null) min = 0.0;
+        if (max == null) max = Double.MAX_VALUE;
+
+
+        double minFinal = min;
+        double maxFinal = max;
+
+        return items.stream()
+                .filter(item -> item.getPrice() >= minFinal && item.getPrice() <= maxFinal)
+                .toList();
     }
 
     public void deleteShopItem(Integer id) {
@@ -44,11 +60,15 @@ public class ShopItemService {
         shopItem.setName(shopItemDto.getName());
         shopItem.setDescription(shopItemDto.getDescription());
         shopItem.setPrice(shopItemDto.getPrice());
+        shopItem.setCategory_id(shopItemDto.getCategory_id());
+        shopItem.setCategoryName(shopItemDto.getCategoryName());
         ShopItem savedShopItem = shopItemRepository.save(shopItem);
 
         return new ShopItemResponseDto(savedShopItem.getId(),
                 savedShopItem.getName(),
                 savedShopItem.getDescription(),
-                savedShopItem.getPrice());
+                savedShopItem.getPrice(),
+                savedShopItem.getCategory_id(),
+                savedShopItem.getCategoryName());
     }
 }

@@ -17,4 +17,7 @@ public class ShopItem {
     private String name;
     private String description;
     private float price;
+    private Integer category_id;
+    private String categoryName;
+
 }

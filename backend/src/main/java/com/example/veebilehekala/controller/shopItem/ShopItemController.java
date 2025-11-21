@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,9 +27,12 @@ public class ShopItemController {
         return shopItemService.getShopItemById(id);
     }
 
-    @GetMapping("shop")
-    public List<ShopItemResponseDto> getAllShopItems() {
-        return shopItemService.getAllShopItems();
+    @GetMapping("/shop")
+    public List<ShopItemResponseDto> getShopItems(
+            @RequestParam(name = "minPrice", required = false) Double minPrice,
+            @RequestParam(name = "maxPrice", required = false) Double maxPrice
+    ) {
+        return shopItemService.getAllShopItems(minPrice, maxPrice);
     }
 
     @PostMapping("admin")
