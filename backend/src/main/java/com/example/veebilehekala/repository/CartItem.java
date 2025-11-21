@@ -10,11 +10,9 @@ public class CartItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    // Will use ShopItem object in the future along with user object
-    private Integer shopItemId;
+    @OneToOne
+    @JoinColumn(name = "shop_item_id")
+    private ShopItem shopItem;
     private Long userId;
-    private String name;
-    private String description;
-    private Float price;
     private Integer quantity;
 }

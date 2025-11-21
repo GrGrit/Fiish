@@ -24,7 +24,15 @@ onMounted(() => {
 
 const addItemToCart = async (id) => {
   try {
-    await apiClient.post(`/cart/add/${id}`)
+    const token = localStorage.getItem('user-token')
+    await apiClient.post(`/cart`,
+        { shopItemId: id, quantity: 1 },  // body - AddToCartDto
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+    )
     alert("Item added to cart!")
   } catch (err) {
     console.error('Error adding to cart:', err)
