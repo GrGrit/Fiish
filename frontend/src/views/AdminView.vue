@@ -4,6 +4,7 @@ import apiClient from '@/services/api'
 const shopItems = ref([])
 const loading = ref(false)
 const error = ref(null)
+const categories = ref([])
 
 const fetchShopItems = async () => {
   loading.value = true
@@ -20,6 +21,7 @@ const fetchShopItems = async () => {
 
 onMounted(() => {
   fetchShopItems()
+  fetchCategories()
 })
 
 const deleteItem = async (id) => {
@@ -29,17 +31,44 @@ const deleteItem = async (id) => {
   }
 }
 const newShopItem = ref({
-  firstName: '',
-  lastName: '',
-  organizationId: null
+  name: '',
+  description: '',
+  price: null,
+  category_id: null
 })
 
 const addShopItem = async () => {
   const response = await apiClient.post('/admin', newShopItem.value)
   shopItems.value.push(response.data)  // Add to list
   // Reset form
-  Object.assign(newShopItem.value, { name: '', description: '', price: null })
+  Object.assign(newShopItem.value, { name: '', description: '', price: null, category_id: null })
   alert('Shop item added successfully!');
+}
+
+const category = ref({
+  name: '',
+})
+
+const getCategoryName = (id) => {
+  const cat = categories.value.find(c => c.id === id)
+  return cat ? cat.name : 'Unknown'
+}
+
+const fetchCategories = async () => {
+  try {
+    const response = await apiClient.get('/categories')
+    categories.value = response.data
+  } catch (err) {
+    console.error('Failed to load categories', err)
+  }
+}
+
+const addCategory = async () => {
+  const response = await apiClient.post('categories', category.value)
+  categories.value.push(response.data)  // Add to list
+  // Reset form
+  Object.assign(category.value, {name: ''})
+  alert('Category added successfully!');
 }
 
 </script>
@@ -47,10 +76,20 @@ const addShopItem = async () => {
   <div class="admin_shop_container">
     <h1>Shop management</h1>
     <p>This is where we'll manage items in our shop!</p>
+    <form @submit.prevent="addCategory">
+      <input v-model="category.name" placeholder="Name" required>
+      <button type="submit">Create new category!</button>
+    </form>
     <form @submit.prevent="addShopItem">
       <input v-model="newShopItem.name" placeholder="Name" required>
       <input v-model="newShopItem.description" placeholder="Description">
       <input v-model.number="newShopItem.price" type="number" step="0.01" placeholder="price">
+      <select v-model.number="newShopItem.category_id" required >
+        <option disabled :value="null">Select category</option>
+        <option v-for="cat in categories" :key="cat.id" :value="cat.id">
+          {{ cat.name }}
+        </option>
+      </select>
       <button type="submit">Create Shop Item</button>
     </form>
 
@@ -62,6 +101,7 @@ const addShopItem = async () => {
         <td>{{ shopItem.name }}</td>
         <td>{{ shopItem.description }}</td>
         <td>{{ shopItem.price }}</td>
+        <td>{{ getCategoryName(shopItem.category_id) }}</td>
         <td>
           <button @click="deleteItem(shopItem.id)">Delete item</button>
         </td>
@@ -69,6 +109,7 @@ const addShopItem = async () => {
       </tbody>
     </table>
     <p v-else>No items found.</p>
+
 
   </div>
 </template>
