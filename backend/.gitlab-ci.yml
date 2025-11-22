@@ -28,17 +28,31 @@ backend_dockerize:
     - docker:dind
   variables:
     DOCKER_TLS_CERTDIR: ""
+  dependencies:
+    - backend_build
   script:
     - |
+      set -e
+      echo "=== Backend Dockerize Stage ==="
       echo "DOCKER_REGISTRY: $DOCKER_REGISTRY"
       echo "DOCKER_IMAGE: $DOCKER_IMAGE"
       echo "CI_COMMIT_SHORT_SHA: $CI_COMMIT_SHORT_SHA"
+      echo "=== Logging into Docker Hub ==="
       echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin $DOCKER_REGISTRY
+      echo "=== Building backend image ==="
       cd backend
       docker build -t $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA .
+      echo "=== Verifying image was built ==="
+      docker images | grep $DOCKER_IMAGE
+      echo "=== Pushing image with SHA tag ==="
       docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA
+      echo "=== Tagging as latest ==="
       docker tag $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
+      echo "=== Pushing latest tag ==="
       docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
+      echo "=== Verifying push succeeded ==="
+      docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
+      echo "=== Successfully pushed $DOCKER_REGISTRY/$DOCKER_IMAGE:latest ==="
 
 backend_deploy:
   stage: deploy
