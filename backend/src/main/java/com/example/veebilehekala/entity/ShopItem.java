@@ -1,4 +1,4 @@
-package com.example.veebilehekala.repository;
+package com.example.veebilehekala.entity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

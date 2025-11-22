@@ -1,7 +1,7 @@
 package com.example.veebilehekala.mapper;
 
 import com.example.veebilehekala.controller.shopItem.ShopItemResponseDto;
-import com.example.veebilehekala.repository.ShopItem;
+import com.example.veebilehekala.entity.ShopItem;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 
