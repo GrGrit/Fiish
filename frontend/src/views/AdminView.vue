@@ -97,10 +97,10 @@ const addCategory = async () => {
     <table v-else-if="shopItems.length > 0">
       <tbody>
       <tr v-for="shopItem in shopItems" :key="shopItem.id">
-        <td>{{ shopItem.id }}</td>
+        <td>id = {{ shopItem.id }}</td>
         <td>{{ shopItem.name }}</td>
         <td>{{ shopItem.description }}</td>
-        <td>{{ shopItem.price }}</td>
+        <td>{{ shopItem.price }}€</td>
         <td>{{ getCategoryName(shopItem.categoryId) }}</td>
         <td>
           <button @click="deleteItem(shopItem.id)">Delete item</button>

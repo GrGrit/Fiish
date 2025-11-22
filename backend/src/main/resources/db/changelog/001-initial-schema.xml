@@ -87,4 +87,33 @@
         </createTable>
     </changeSet>
 
+    <changeSet id="2025-11-22 Review table" author="Markus">
+        <createTable tableName="review">
+            <column name="id" type="int" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="customer_id" type="int">
+                <constraints nullable="false"
+                             foreignKeyName="fk_review_customer"
+                             references="customer(id)"/>
+            </column>
+
+            <column name="shop_item_id" type="int">
+                <constraints nullable="false"
+                             foreignKeyName="fk_review_shop_item"
+                             references="shop_item(id)"/>
+            </column>
+
+            <column name="rating" type="int">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="comment" type="text"/>
+
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+
 </databaseChangeLog>

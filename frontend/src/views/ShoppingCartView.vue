@@ -6,6 +6,12 @@ const items = ref([])
 const loading = ref(false)
 const error = ref(null)
 
+// NEW: state for reviews
+const reviewText = ref({})      // { [itemId]: 'text' }
+const reviewRating = ref({})    // { [itemId]: 1-5 }
+const showReviewForm = ref({})  // { [itemId]: true/false }
+const reviewMessage = ref(null)
+
 const fetchItems = async () => {
   loading.value = true
   error.value = null
@@ -33,6 +39,41 @@ const removeItem = async (id) => {
 const subtotal = computed(() => {
   return items.value.reduce((sum, item) => sum + (item.price || 0), 0)
 })
+
+const toggleReviewForm = (itemId) => {
+  showReviewForm.value[itemId] = !showReviewForm.value[itemId]
+  reviewMessage.value = null
+}
+
+const submitReview = async (item) => {
+  try {
+    reviewMessage.value = null
+    const token = localStorage.getItem('user-token')
+
+    // IMPORTANT: use product id, not cart item id
+    // make sure your backend returns item.shopItemId in cart DTO
+    await apiClient.post(
+        '/reviews',
+        {
+          shopItemId: item.shopItemId,
+          rating: Number(reviewRating.value[item.id] || 0),
+          comment: reviewText.value[item.id] || ''
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+    )
+
+    reviewMessage.value = `Review saved for "${item.name}".`
+    // optional: close form
+    showReviewForm.value[item.id] = false
+  } catch (err) {
+    console.error('Error submitting review:', err)
+    reviewMessage.value = 'Failed to submit review'
+  }
+}
 
 onMounted(() => {
   fetchItems()
@@ -65,6 +106,31 @@ onMounted(() => {
             <p class="item-description">{{ item.description }}</p>
             <p class="item-stock">In Stock</p>
             <button @click="removeItem(item.id)" class="remove-btn">Remove</button>
+            <div class="review-section">
+              <button class="review-toggle" @click="toggleReviewForm(item.id)">
+                {{ showReviewForm[item.id] ? 'Cancel review' : 'Leave a review' }}
+              </button>
+
+              <div v-if="showReviewForm[item.id]" class="review-form">
+                <label class="review-label">
+                  Rating:
+                  <select v-model="reviewRating[item.id]">
+                    <option disabled value="">Choose rating</option>
+                    <option v-for="n in 5" :key="n" :value="n">{{ n }}</option>
+                  </select>
+                </label>
+
+                <textarea
+                    v-model="reviewText[item.id]"
+                    class="review-textarea"
+                    placeholder="Write your review..."
+                />
+
+                <button class="review-submit" @click="submitReview(item)">
+                  Submit review
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="item-price">
@@ -84,6 +150,61 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.review-section {
+  margin-top: 8px;
+}
+
+.review-toggle {
+  border: none;
+  background: none;
+  color: #0066c0;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.review-toggle:hover {
+  color: #c45500;
+  text-decoration: underline;
+}
+
+.review-form {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.review-label {
+  font-size: 13px;
+}
+
+.review-textarea {
+  width: 100%;
+  min-height: 60px;
+  padding: 6px;
+  font-size: 13px;
+}
+
+.review-submit {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: none;
+  background: #006994;
+  color: white;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.review-submit:hover {
+  background: #005075;
+}
+
+.review-message {
+  margin-top: 10px;
+  color: #007600;
+}
 
 .cart-container {
   max-width: 1000px;
