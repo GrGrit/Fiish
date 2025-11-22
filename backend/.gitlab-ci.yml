@@ -7,7 +7,7 @@ variables:
   DOCKER_REGISTRY: "docker.io"
   DOCKER_IMAGE: "sandro321/veebilehekala"
 
-build:
+backend_build:
   stage: build
   image: gradle:jdk21
   only:
@@ -19,7 +19,7 @@ build:
   artifacts:
     paths:
       - backend/build/libs/*.jar
-dockerize:
+backend_dockerize:
   stage: dockerize
   image: docker:latest
   only:
@@ -40,7 +40,7 @@ dockerize:
       docker tag $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
       docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
 
-deploy:
+backend_deploy:
   stage: deploy
   image: alpine:latest
   only:
@@ -51,23 +51,7 @@ deploy:
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
+    - ssh-keyscan -H $SERVER_IP >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
   script:
-    - |
-      ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "
-        set -e
-        cd /opt/iti0302
-        echo 'Pulling latest image...'
-        docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
-        echo 'Stopping containers...'
-        POSTGRES_USER=$POSTGRES_USER POSTGRES_PASSWORD=$POSTGRES_PASSWORD POSTGRES_DB=$POSTGRES_DB docker-compose down
-        echo 'Starting containers...'
-        POSTGRES_USER=$POSTGRES_USER POSTGRES_PASSWORD=$POSTGRES_PASSWORD POSTGRES_DB=$POSTGRES_DB docker-compose up -d
-        echo 'Waiting for containers to start...'
-        sleep 10
-        echo 'Checking container status...'
-        docker ps -a | grep -E 'veebilehekala|postgres' || echo 'No containers found'
-        echo 'Checking postgres logs...'
-        docker logs iti0302_postgres_1 --tail 20 2>&1 || docker logs backend-postgres-1 --tail 20 2>&1 || echo 'Could not get postgres logs'
-        echo 'Checking backend logs...'
-        docker logs veebilehekala --tail 20 2>&1 || echo 'Could not get backend logs'
-      "
+    - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "cd /opt/iti0302 && docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:latest && POSTGRES_USER=$POSTGRES_USER POSTGRES_PASSWORD=$POSTGRES_PASSWORD POSTGRES_DB=$POSTGRES_DB docker-compose down && POSTGRES_USER=$POSTGRES_USER POSTGRES_PASSWORD=$POSTGRES_PASSWORD POSTGRES_DB=$POSTGRES_DB docker-compose up -d"
