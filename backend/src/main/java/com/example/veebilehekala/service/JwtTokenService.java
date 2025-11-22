@@ -1,6 +1,6 @@
 package com.example.veebilehekala.service;
 
-import com.example.veebilehekala.repository.Customer;
+import com.example.veebilehekala.entity.Customer;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

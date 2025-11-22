@@ -3,8 +3,10 @@ package com.example.veebilehekala.service;
 import com.example.veebilehekala.controller.shopItem.ShopItemDto;
 import com.example.veebilehekala.controller.shopItem.ShopItemResponseDto;
 import com.example.veebilehekala.mapper.ShopItemMapper;
-import com.example.veebilehekala.repository.ShopItem;
+import com.example.veebilehekala.entity.Category;
+import com.example.veebilehekala.entity.ShopItem;
 import com.example.veebilehekala.repository.ShopItemRepository;
+import com.example.veebilehekala.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +17,7 @@ import java.util.List;
 public class ShopItemService {
     private final ShopItemMapper shopItemMapper;
     private final ShopItemRepository shopItemRepository;
+    private final CategoryRepository categoryRepository;
 
 
     public ShopItemResponseDto getShopItemById(Integer id) {
@@ -28,8 +31,8 @@ public class ShopItemService {
                         , shopItemGet.getName()
                         , shopItemGet.getDescription()
                         , shopItemGet.getPrice()
-                , shopItemGet.getCategory_id(),
-                        shopItemGet.getCategoryName()))
+                , shopItemGet.getCategory().getId(),
+                        shopItemGet.getCategory().getName()))
                 .toList();
 
         if (min == null && max == null) {
@@ -56,19 +59,22 @@ public class ShopItemService {
     }
 
     public ShopItemResponseDto createShopItem(ShopItemDto shopItemDto) {
+        Category category = categoryRepository.findById(shopItemDto.getCategoryId())
+                .orElseThrow(() -> new RuntimeException("Category not found with id: " + shopItemDto.getCategoryId()));
+
         ShopItem shopItem = new ShopItem();
         shopItem.setName(shopItemDto.getName());
         shopItem.setDescription(shopItemDto.getDescription());
         shopItem.setPrice(shopItemDto.getPrice());
-        shopItem.setCategory_id(shopItemDto.getCategory_id());
-        shopItem.setCategoryName(shopItemDto.getCategoryName());
+        shopItem.setCategory(category);
+
         ShopItem savedShopItem = shopItemRepository.save(shopItem);
 
         return new ShopItemResponseDto(savedShopItem.getId(),
                 savedShopItem.getName(),
                 savedShopItem.getDescription(),
                 savedShopItem.getPrice(),
-                savedShopItem.getCategory_id(),
-                savedShopItem.getCategoryName());
+                savedShopItem.getCategory().getId(),
+                savedShopItem.getCategory().getName());
     }
 }

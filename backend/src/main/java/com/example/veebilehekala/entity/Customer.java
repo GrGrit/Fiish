@@ -1,4 +1,4 @@
-package com.example.veebilehekala.repository;
+package com.example.veebilehekala.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -10,14 +10,17 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-public class ShopItem {
+public class Customer {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
-    private String name;
-    private String description;
-    private float price;
-    private Integer category_id;
-    private String categoryName;
+    private Long id;
 
+    private String name;
+
+    private String username;
+
+    private String email;
+
+    private String password;
 }

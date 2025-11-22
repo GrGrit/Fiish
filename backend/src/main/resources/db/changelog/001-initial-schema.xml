@@ -35,7 +35,6 @@
                              foreignKeyName="fk_shop_item_category"
                              references="category(id)" />
             </column>
-            <column name="category_name" type="text"/>
         </createTable>
     </changeSet>
 
