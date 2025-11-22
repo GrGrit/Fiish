@@ -60,6 +60,6 @@ public class JwtRequestFilter extends OncePerRequestFilter {
     private Optional<String> getToken(HttpServletRequest request) {
         return Optional.ofNullable(request.getHeader("Authorization"))
                 .filter(header -> header.startsWith("Bearer "))
-                .map(header -> header.substring(7)); // "Bearer " is 7 chars}
+                .map(header -> header.substring(7));
     }
 }

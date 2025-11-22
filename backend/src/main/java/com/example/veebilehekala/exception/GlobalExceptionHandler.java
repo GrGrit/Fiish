@@ -1,11 +1,12 @@
 package com.example.veebilehekala.exception;
 
-import lombok.extern.slf4j.Slf4j;
+import java.time.Instant;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
-import java.time.Instant;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @ControllerAdvice
@@ -14,10 +15,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ApplicationException.class)
     public ResponseEntity<ErrorResponse> handleApplication(
             ApplicationException ex) {
-        // 400 Bad Request for application errors
+        // Use the status code from the exception
         ErrorResponse error = new ErrorResponse(
-                400, ex.getMessage(), Instant.now());
-        return ResponseEntity.badRequest().body(error);
+                ex.getStatusCode(), ex.getMessage(), Instant.now());
+        return ResponseEntity.status(ex.getStatusCode()).body(error);
     }
 
     @ExceptionHandler(Exception.class)

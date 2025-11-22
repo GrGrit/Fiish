@@ -1,9 +1,9 @@
 package com.example.veebilehekala.service;
 
-import com.example.veebilehekala.controller.signIn.LoginRequestDto;
-import com.example.veebilehekala.controller.signIn.ProfileDto;
-import com.example.veebilehekala.controller.signIn.SignInRequestDto;
-import com.example.veebilehekala.controller.signIn.SignInRequestResponseDto;
+import com.example.veebilehekala.controller.signin.LoginRequestDto;
+import com.example.veebilehekala.controller.signin.ProfileResponseDto;
+import com.example.veebilehekala.controller.signin.SignInRequestDto;
+import com.example.veebilehekala.controller.signin.SignInRequestResponseDto;
 import com.example.veebilehekala.mapper.CustomerMapper;
 import com.example.veebilehekala.mapper.SignInRequestMapper;
 import com.example.veebilehekala.entity.Customer;
@@ -11,10 +11,12 @@ import com.example.veebilehekala.repository.SignInRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
+import lombok.extern.slf4j.Slf4j;
+import com.example.veebilehekala.exception.ApplicationException;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class SignupService {
 
     private final SignInRepository customerRepository;
@@ -27,7 +29,7 @@ public class SignupService {
         Customer customer = customerMapper.mapToCustomer(signInRequestDto);
         customer.setPassword(passwordEncoder.encode(signInRequestDto.getPassword()));
         customerRepository.save(customer);
-
+        log.info("Customer created: {}", customer.getId());
         String token = jwtTokenService.generateToken(customer);
 
         return new SignInRequestResponseDto(token);
@@ -37,15 +39,15 @@ public class SignupService {
         Customer customer = customerRepository.findByUsernameIgnoreCase(loginRequestDto.getUsername()).orElseThrow( () -> new RuntimeException("User not found"));
 
         if (!passwordEncoder.matches(loginRequestDto.getPassword(), customer.getPassword())) {
-            throw new RuntimeException("Invalid passowrd");
+            throw new ApplicationException("Invalid password", 401);
         }
 
         String token = jwtTokenService.generateToken(customer);
         return new SignInRequestResponseDto(token);
     }
 
-    public ProfileDto getCurrentUser(String username) {
-        Customer customer = customerRepository.findByUsernameIgnoreCase(username).get();
+    public ProfileResponseDto getCurrentUser(String username) {
+        Customer customer = customerRepository.findByUsernameIgnoreCase(username).orElseThrow( () -> new ApplicationException("User not found", 404));
 
         return signInRequestMapper.mapToDtoProfile(customer);
     }

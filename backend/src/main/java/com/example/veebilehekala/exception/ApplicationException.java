@@ -1,6 +1,8 @@
 package com.example.veebilehekala.exception;
 
+import lombok.Getter;
 
+@Getter
 public class ApplicationException extends RuntimeException {
     private final int statusCode;
 
@@ -8,7 +10,5 @@ public class ApplicationException extends RuntimeException {
         super(message);
         this.statusCode = statusCode;
     }
+
 }
-
-
-
