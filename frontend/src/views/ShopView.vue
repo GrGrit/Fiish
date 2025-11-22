@@ -88,7 +88,7 @@ const filteredAndSortedItems = computed(() => {
   // CATEGORY FILTER
   if (selectedCategories.value.length > 0) {
     items = items.filter(item =>
-        selectedCategories.value.includes(item.category_id)
+        selectedCategories.value.includes(item.categoryId)
     );
   }
 
