@@ -2,13 +2,9 @@ package com.example.veebilehekala.service;
 
 import com.example.veebilehekala.controller.categories.CategoryDTO;
 import com.example.veebilehekala.controller.categories.CategoryResponseDto;
-import com.example.veebilehekala.controller.shopItem.ShopItemDto;
-import com.example.veebilehekala.controller.shopItem.ShopItemResponseDto;
 import com.example.veebilehekala.mapper.CategoryMapper;
-import com.example.veebilehekala.repository.CartItem;
 import com.example.veebilehekala.repository.Category;
-import com.example.veebilehekala.repository.ShopItem;
-import com.example.veebilehekala.repository.category.CategoryRepository;
+import com.example.veebilehekala.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

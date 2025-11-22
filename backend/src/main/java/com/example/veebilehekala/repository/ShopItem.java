@@ -1,9 +1,10 @@
 package com.example.veebilehekala.repository;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,7 +18,8 @@ public class ShopItem {
     private String name;
     private String description;
     private float price;
-    private Integer category_id;
-    private String categoryName;
 
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private Category category;
 }

@@ -34,14 +34,14 @@ const newShopItem = ref({
   name: '',
   description: '',
   price: null,
-  category_id: null
+  categoryId: null
 })
 
 const addShopItem = async () => {
   const response = await apiClient.post('/admin', newShopItem.value)
   shopItems.value.push(response.data)  // Add to list
   // Reset form
-  Object.assign(newShopItem.value, { name: '', description: '', price: null, category_id: null })
+  Object.assign(newShopItem.value, { name: '', description: '', price: null, categoryId: null })
   alert('Shop item added successfully!');
 }
 
@@ -84,7 +84,7 @@ const addCategory = async () => {
       <input v-model="newShopItem.name" placeholder="Name" required>
       <input v-model="newShopItem.description" placeholder="Description">
       <input v-model.number="newShopItem.price" type="number" step="0.01" placeholder="price">
-      <select v-model.number="newShopItem.category_id" required >
+      <select v-model.number="newShopItem.categoryId" required >
         <option disabled :value="null">Select category</option>
         <option v-for="cat in categories" :key="cat.id" :value="cat.id">
           {{ cat.name }}
@@ -101,7 +101,7 @@ const addCategory = async () => {
         <td>{{ shopItem.name }}</td>
         <td>{{ shopItem.description }}</td>
         <td>{{ shopItem.price }}</td>
-        <td>{{ getCategoryName(shopItem.category_id) }}</td>
+        <td>{{ getCategoryName(shopItem.categoryId) }}</td>
         <td>
           <button @click="deleteItem(shopItem.id)">Delete item</button>
         </td>
