@@ -52,11 +52,14 @@ public class CartService {
                 .toList();
     }
 
-    public void deleteCartItem(Long userId ,Integer id) {
-        if (!cartItemRepository.existsById(id)) {
-            throw new IllegalArgumentException("Cart item with id " + id + " does not exist");
+    public void deleteCartItem(Long userId ,Integer cartItemId) {
+        CartItem item = cartItemRepository.findById(cartItemId)
+                .orElseThrow(() -> new IllegalArgumentException("Cart item not found"));
+
+        if (!item.getUserId().equals(userId)) {
+            throw new IllegalArgumentException("This item does not belong to you");
         }
-        cartItemRepository.deleteByUserIdAndShopItemId(userId, id);
+        cartItemRepository.delete(item);
     }
 
     @Transactional
@@ -71,5 +74,3 @@ public class CartService {
                 .getId();
     }
 }
-
-

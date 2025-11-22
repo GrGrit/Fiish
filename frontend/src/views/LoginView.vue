@@ -16,10 +16,19 @@ const profile = reactive({
 })
 
 const fetchNameAndId = async () => {
-  if (localStorage.getItem('user-token') != null) {
-    const response = await apiClient.get("/me", localStorage.getItem('user-token'))
+  const token = localStorage.getItem('user-token')
+  if (!token) {
+    return
+  }
+  try {
+    const response = await apiClient.get("/me")
     profile.name = response.data.username
     profile.userId = response.data.id
+  } catch (err) {
+    console.log('User not logged in')
+    if (err.response?.status === 401) {
+      localStorage.removeItem('user-token')
+    }
   }
 }
 
