@@ -52,4 +52,4 @@ deploy:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
   script:
-    - ssh ssh -o StrictHostKeyChecking=no ubuntu@$SERVER_IP " cd /opt/iti0302 && docker-compose pull && docker-compose down && docker-compose up -d"
+    - ssh ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP " cd /opt/iti0302 && docker pull $DOCKER_IMAGE && docker-compose down && docker-compose up -d"
