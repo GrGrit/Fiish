@@ -52,4 +52,4 @@ deploy:
     - ssh-keyscan -H $SERVER_IP >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "cd /opt/iti0302 && docker pull $DOCKER_IMAGE && docker-compose down && docker-compose up -d"
+    - ssh ssh -o StrictHostKeyChecking=no ubuntu@$SERVER_IP " cd /opt/iti0302/frontend && docker-compose pull && docker-compose down && docker-compose up -d"
