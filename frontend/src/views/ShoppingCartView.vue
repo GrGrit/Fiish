@@ -72,12 +72,15 @@ const submitReview = async (item) => {
   try {
     reviewMessage.value = null
     const token = localStorage.getItem('user-token')
+    const tokenData = JSON.parse(atob(token.split('.')[1]))
+    const username = tokenData.sub  // or tokenData.username
 
     // IMPORTANT: use product id, not cart item id
     // make sure your backend returns item.shopItemId in cart DTO
     await apiClient.post(
         '/reviews',
         {
+          customerName: username,
           shopItemId: item.shopItemId,
           rating: Number(reviewRating.value[item.id] || 0),
           comment: reviewText.value[item.id] || ''
@@ -87,14 +90,19 @@ const submitReview = async (item) => {
             Authorization: `Bearer ${token}`
           }
         }
+
     )
 
     reviewMessage.value = `Review saved for "${item.name}".`
-    // optional: close form
     showReviewForm.value[item.id] = false
+
+    // SUCCESS ALERT
+    alert(`Review successfully added for "${item.name}"!`)
+
   } catch (err) {
     console.error('Error submitting review:', err)
-    reviewMessage.value = 'Failed to submit review'
+
+    alert('You have already added a review for this product or failed to submit review. ')
   }
 }
 
@@ -153,8 +161,11 @@ onMounted(() => {
                     placeholder="Write your review..."
                 />
 
-                <button class="review-submit" @click="submitReview(item)">
-                  Submit review
+                <button
+                    @click="submitReview(item)"
+                    :disabled="!reviewRating[item.id] || reviewRating[item.id] === 0"
+                >
+                  Submit Review
                 </button>
               </div>
             </div>
