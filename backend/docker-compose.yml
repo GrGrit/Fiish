@@ -17,7 +17,7 @@ services:
       - postgres
     ports:
       - 8080:8080
-    command: ["-jar", "app.jar", "--spring.profiles.active=local"]
+    command: ["-jar", "app.jar"]
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-postgres}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
