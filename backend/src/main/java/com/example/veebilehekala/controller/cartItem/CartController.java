@@ -2,6 +2,7 @@ package com.example.veebilehekala.controller.cartItem;
 
 import com.example.veebilehekala.service.CartService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -16,9 +17,12 @@ public class CartController {
     private final CartService cartService;
 
     @GetMapping("cart")
-    public List<CartItemResponseDto> getCart(Authentication auth) {
+    public ResponseEntity<?> getCart(Authentication auth) {
+        if (auth == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Please log in");
+        }
         Long userId = cartService.getUserIdFromAuth(auth);
-        return cartService.getCartByUserId(userId);
+        return ResponseEntity.ok(cartService.getCartByUserId(userId));
     }
 
     @PostMapping("cart")

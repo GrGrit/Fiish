@@ -5,8 +5,14 @@ import apiClient from '@/services/api'
 const items = ref([])
 const loading = ref(false)
 const error = ref(null)
+const isLoggedIn = ref(true)
 
 const fetchItems = async () => {
+  const token = localStorage.getItem('user-token')
+  if (!token) {
+    isLoggedIn.value = false
+    return
+  }
   loading.value = true
   error.value = null
   try {
@@ -44,8 +50,15 @@ onMounted(() => {
     <div class="cart-main">
       <div class="cart-header">
         <h1>Shopping Cart</h1>
-        <span class="item-count">{{ items.length }} item{{ items.length !== 1 ? 's' : '' }}</span>
+        <span v-if="isLoggedIn" class="item-count">{{ items.length }} item{{ items.length !== 1 ? 's' : '' }}</span>
       </div>
+      <div v-if="!isLoggedIn" class="login-required">
+        <div class="empty-icon">🎣</div>
+        <h2>Ostukorvi kasutamiseks logige sisse</h2>
+        <router-link to="/login" class="login-btn">Logi sisse</router-link>
+      </div>
+
+      <div v-else-if="loading" class="loading">
 
       <div v-if="error" class="error-message">{{ error }}</div>
 
@@ -80,6 +93,7 @@ onMounted(() => {
         <p>Add items to get started!</p>
       </div>
     </div>
+  </div>
   </div>
 </template>
 
@@ -236,23 +250,8 @@ onMounted(() => {
   margin: 0;
 }
 
-@media (max-width: 968px) {
-  .cart-container {
-    padding: 0 10px;
-  }
-
-  .cart-item {
-    grid-template-columns: 80px 1fr;
-  }
-
-  .item-price {
-    grid-column: 2;
-    justify-content: flex-start;
-  }
-
-  .item-image {
-    width: 80px;
-    height: 80px;
-  }
+.login-required {
+  text-align: center;
+  padding: 60px 20px;
 }
 </style>
