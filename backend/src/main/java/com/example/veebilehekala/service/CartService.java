@@ -2,6 +2,8 @@ package com.example.veebilehekala.service;
 
 import com.example.veebilehekala.controller.cartItem.AddToCartDto;
 import com.example.veebilehekala.controller.cartItem.CartItemResponseDto;
+import com.example.veebilehekala.entity.CartItem;
+import com.example.veebilehekala.entity.ShopItem;
 import com.example.veebilehekala.mapper.CartItemMapper;
 import com.example.veebilehekala.repository.*;
 import org.springframework.security.core.Authentication;

@@ -1,5 +1,6 @@
 package com.example.veebilehekala.repository;
 
+import com.example.veebilehekala.entity.CartItem;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

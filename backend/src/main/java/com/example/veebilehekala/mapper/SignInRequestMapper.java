@@ -2,7 +2,7 @@ package com.example.veebilehekala.mapper;
 
 import com.example.veebilehekala.controller.signIn.ProfileDto;
 import com.example.veebilehekala.controller.signIn.SignInRequestResponseDto;
-import com.example.veebilehekala.repository.Customer;
+import com.example.veebilehekala.entity.Customer;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 

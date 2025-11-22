@@ -3,7 +3,7 @@ package com.example.veebilehekala.service;
 import com.example.veebilehekala.controller.categories.CategoryDTO;
 import com.example.veebilehekala.controller.categories.CategoryResponseDto;
 import com.example.veebilehekala.mapper.CategoryMapper;
-import com.example.veebilehekala.repository.Category;
+import com.example.veebilehekala.entity.Category;
 import com.example.veebilehekala.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

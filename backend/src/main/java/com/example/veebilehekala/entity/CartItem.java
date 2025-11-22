@@ -1,4 +1,4 @@
-package com.example.veebilehekala.repository;
+package com.example.veebilehekala.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
