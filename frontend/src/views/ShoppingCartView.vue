@@ -5,6 +5,7 @@ import apiClient from '@/services/api'
 const items = ref([])
 const loading = ref(false)
 const error = ref(null)
+const isLoggedIn = ref(true)
 
 // NEW: state for reviews
 const reviewText = ref({})      // { [itemId]: 'text' }
@@ -13,14 +14,36 @@ const showReviewForm = ref({})  // { [itemId]: true/false }
 const reviewMessage = ref(null)
 
 const fetchItems = async () => {
+  const token = localStorage.getItem('user-token')
+  if (!token) {
+    isLoggedIn.value = false
+    return
+  }
   loading.value = true
   error.value = null
   try {
     const response = await apiClient.get('cart')
     items.value = response.data
     console.log('Loaded cart items:', items.value)
-  } finally {
+  } catch (err) {
+    if (err.response?.status === 401) {
+      isLoggedIn.value = false
+    } else {
+      error.value = 'Failed to load cart'
+    }
+  }finally {
     loading.value = false
+  }
+}
+const clearCart = async () => {
+  if (confirm('Are you sure you want to clear your entire cart?')) {
+    try {
+      await apiClient.delete('cart')
+      await fetchItems()
+    } catch (err) {
+      console.error('Error clearing cart:', err)
+      error.value = 'Failed to clear cart'
+    }
   }
 }
 
@@ -85,14 +108,18 @@ onMounted(() => {
     <div class="cart-main">
       <div class="cart-header">
         <h1>Shopping Cart</h1>
-        <span class="item-count">{{ items.length }} item{{ items.length !== 1 ? 's' : '' }}</span>
+        <span v-if="isLoggedIn" class="item-count">{{ items.length }} item{{ items.length !== 1 ? 's' : '' }}</span>
       </div>
 
       <div v-if="error" class="error-message">{{ error }}</div>
 
-      <div v-if="loading" class="loading">
-        <div class="spinner"></div>
-        Loading your cart...
+      <div v-if="!isLoggedIn" class="login-required">
+        <h2>Ostukorvi kasutamiseks logige sisse</h2>
+        <router-link to="/login" class="login-btn">Logi sisse</router-link>
+      </div>
+
+      <div v-else-if="loading" class="loading">
+        <h1>Loading your cart</h1>
       </div>
 
       <div v-else-if="items.length > 0" class="cart-items">
@@ -137,7 +164,10 @@ onMounted(() => {
             <span class="price">€{{ item.price?.toFixed(2) }}</span>
           </div>
         </div>
-        <div class="total-amount"> Total: €{{ subtotal.toFixed(2) }}</div>
+        <div class="cart-footer">
+          <button @click="clearCart" class="clear-cart-btn">Clear Cart</button>
+          <div class="total-amount">Total: €{{ subtotal.toFixed(2) }}</div>
+        </div>
       </div>
 
       <div v-else class="empty-cart">
@@ -334,6 +364,25 @@ onMounted(() => {
   text-align: right;
 }
 
+.cart-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.clear-cart-btn {
+  background: none;
+  border: 1px solid #dc2626;
+  color: #dc2626;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
 .empty-cart {
   text-align: center;
   padding: 60px 20px;
@@ -357,23 +406,8 @@ onMounted(() => {
   margin: 0;
 }
 
-@media (max-width: 968px) {
-  .cart-container {
-    padding: 0 10px;
-  }
-
-  .cart-item {
-    grid-template-columns: 80px 1fr;
-  }
-
-  .item-price {
-    grid-column: 2;
-    justify-content: flex-start;
-  }
-
-  .item-image {
-    width: 80px;
-    height: 80px;
-  }
+.login-required {
+  text-align: center;
+  padding: 60px 20px;
 }
 </style>
