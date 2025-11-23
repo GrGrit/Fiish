@@ -4,31 +4,42 @@
 
 <template>
   <nav>
-    <router-link to="/" class="logo-link">
-      <img class="home-logo" src="../assets/logo.png" alt="Logo">
-    </router-link>
+    <div class="nav-inner">
+      <router-link to="/" class="logo-link">
+        <img class="home-logo" src="../assets/logo.png" alt="Logo">
+      </router-link>
 
-    <div class="nav-spacer"></div>
+      <div class="nav-spacer"></div>
 
-    <div class="auth-links">
-      <router-link class="auth-link" to="/admin">Admin</router-link>
-      <router-link class="auth-link" to="/shop">Shop</router-link>
-      <router-link class="auth-link" to="/cart">Shopping Cart</router-link>
-      <router-link class="auth-link" to="/login">Login</router-link>
-
+      <div class="auth-links">
+        <router-link class="auth-link" to="/admin">Admin</router-link>
+        <router-link class="auth-link" to="/shop">Shop</router-link>
+        <router-link class="auth-link" to="/cart">Shopping Cart</router-link>
+        <router-link class="auth-link" to="/login">Login</router-link>
+      </div>
     </div>
   </nav>
 </template>
 
 <style scoped>
-/* Basic Navbar style */
+
 nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
   background-color: #006994;
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  z-index: 9999;
+}
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
 }
 
 .logo-link {
@@ -62,7 +73,7 @@ nav {
 .auth-link:hover {
   color: #25eae4;
 }
-
+/* it actually uses it but sonarqube doesnt like it? */
 .auth-link.router-link-active {
   color: #25eae4;
   border-bottom: 2px solid #25eae4;

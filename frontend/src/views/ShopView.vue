@@ -10,8 +10,14 @@ const sortOption = ref("price_asc");
 const rangeError = ref("");
 const categories = ref([]);
 const selectedCategories = ref([]);
+const reviewAvg = ref({});
+const reviewCount = ref({});
 
-// PRICE RANGE
+// 1 review, 2 reviews
+const formatReviewLabel = (count) => {
+  return count === 1 ? "review" : "reviews";
+};
+
 const priceRange = ref({ min: 0, max: 500 });
 
 // LOGIN CHECK
@@ -47,9 +53,28 @@ const fetchShopItems = async () => {
       }
     });
     shopItem.value = response.data;
+
+    await fetchReviewStats(shopItem.value);
   } catch (err) {
     error.value = 'Failed to load products';
     console.error(err);
+  }
+};
+
+const fetchReviewStats = async (items) => {
+  for (const item of items) {
+    try {
+      const avgRes = await apiClient.get(`reviews/Avg/${item.id}`);
+      const countRes = await apiClient.get(`reviews/Amount/${item.id}`);
+
+      reviewAvg.value[item.id] = avgRes.data;
+      reviewCount.value[item.id] = countRes.data;
+
+    } catch (err) {
+      console.error("Failed to load review stats for", item.id, err);
+      reviewAvg.value[item.id] = 0;
+      reviewCount.value[item.id] = 0;
+    }
   }
 };
 
@@ -113,12 +138,14 @@ const submitReview = async (item) => {
             Authorization: `Bearer ${token}`
           }
         }
+
     );
 
     reviewMessage.value = `Review saved for "${item.name}".`;
     showReviewForm.value[item.id] = false;
 
     alert(`Review successfully added for "${item.name}"!`);
+    await fetchShopItems();
 
   } catch (err) {
     console.error('Error submitting review:', err);
@@ -182,6 +209,9 @@ const filteredAndSortedItems = computed(() => shopItem.value);
 
         <div class="item-details">
           <h3 class="item-name">{{ item.name }}</h3>
+          <p class="review-info">
+            ⭐ {{ reviewAvg[item.id]?.toFixed(1) || 0 }}
+            ({{ reviewCount[item.id] || 0 }} {{ formatReviewLabel(reviewCount[item.id] || 0) }})          </p>
           <p class="item-description">{{ item.description }}</p>
           <p class="item-stock">In Stock</p>
 

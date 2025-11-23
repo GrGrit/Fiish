@@ -6,9 +6,15 @@ const items = ref([])
 const loading = ref(false)
 const error = ref(null)
 const isLoggedIn = ref(true)
+const reviewAvg = ref({});
+const reviewCount = ref({});
 
 const couponCode = ref('')
 
+// 1 review, 2 reviews
+const formatReviewLabel = (count) => {
+  return count === 1 ? "review" : "reviews";
+};
 
 // NEW: state for reviews
 const reviewText = ref({})      // { [itemId]: 'text' }
@@ -28,6 +34,7 @@ const fetchItems = async () => {
     const response = await apiClient.get('cart')
     items.value = response.data
     console.log('Loaded cart items:', items.value)
+    await fetchReviewStats(items.value);
   } catch (err) {
     if (err.response?.status === 401) {
       isLoggedIn.value = false
@@ -38,6 +45,7 @@ const fetchItems = async () => {
     loading.value = false
   }
 }
+
 const clearCart = async () => {
   if (confirm('Are you sure you want to clear your entire cart?')) {
     try {
@@ -101,6 +109,7 @@ const submitReview = async (item) => {
 
     // SUCCESS ALERT
     alert(`Review successfully added for "${item.name}"!`)
+    await fetchReviewStats([item]);
 
   } catch (err) {
     console.error('Error submitting review:', err)
@@ -109,13 +118,31 @@ const submitReview = async (item) => {
   }
 }
 
+const fetchReviewStats = async (items) => {
+  for (const item of items) {
+    try {
+      const avgRes = await apiClient.get(`reviews/Avg/${item.id}`);
+      const countRes = await apiClient.get(`reviews/Amount/${item.id}`);
+
+      reviewAvg.value[item.id] = avgRes.data;
+      reviewCount.value[item.id] = countRes.data;
+
+    } catch (err) {
+      console.error("Failed to load review stats for", item.id, err);
+      reviewAvg.value[item.id] = 0;
+      reviewCount.value[item.id] = 0;
+    }
+  }
+};
+
 const applyCoupon = async () => {
   try {
-    const response = await apiClient.get(`/coupons/${couponCode.value}`)
+    await apiClient.get(`/coupons/${couponCode.value}`);
     alert('Coupon applied successfully')
     couponCode.value = ''
   } catch (err) {
     alert('Failed to apply coupon')
+    console.error("adding coupon failed", err)
     couponCode.value = ''
   }
 }
@@ -152,6 +179,9 @@ onMounted(() => {
 
           <div class="item-details">
             <h3 class="item-name">{{ item.name }}</h3>
+            <p class="review-info">
+              ⭐ {{ reviewAvg[item.id]?.toFixed(1) || 0 }}
+              ({{ reviewCount[item.id] || 0 }} {{ formatReviewLabel(reviewCount[item.id] || 0) }})            </p>
             <p class="item-description">{{ item.description }}</p>
             <p class="item-stock">In Stock</p>
             <button @click="removeItem(item.id)" class="remove-btn">Remove</button>
@@ -238,31 +268,15 @@ onMounted(() => {
   font-size: 13px;
 }
 
+body {
+  padding-top: 80px; /* enough space for navbar */
+}
+
 .review-textarea {
   width: 100%;
   min-height: 60px;
   padding: 6px;
   font-size: 13px;
-}
-
-.review-submit {
-  align-self: flex-start;
-  padding: 6px 12px;
-  border-radius: 4px;
-  border: none;
-  background: #006994;
-  color: white;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-.review-submit:hover {
-  background: #005075;
-}
-
-.review-message {
-  margin-top: 10px;
-  color: #007600;
 }
 
 .cart-container {
