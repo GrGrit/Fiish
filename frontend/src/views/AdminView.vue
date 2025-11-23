@@ -78,7 +78,7 @@ const coupon = ref({
 
 const addCoupon = async () => {
   try {
-    const response = await apiClient.post('/coupons/add', coupon.value)
+    await apiClient.post('/coupons/add', coupon.value)
     alert('Coupon added successfully!');
     Object.assign(coupon.value, {code: '', discount: null})
   } catch (err) {
@@ -114,11 +114,21 @@ const addCoupon = async () => {
       <button type="submit" class="add-coupon-btn">Add Coupon</button>
     </form>
 
-    <div v-if="loading">Loading items...</div>
-    <table v-else-if="shopItems.length > 0">
+    <table v-if="shopItems.length > 0">
+      <thead>
+      <tr>
+        <th>ID</th>
+
+        <th>Name</th>
+        <th>Description</th>
+        <th>Price (€)</th>
+        <th>Category</th>
+        <th>Actions</th>
+      </tr>
+      </thead>
       <tbody>
       <tr v-for="shopItem in shopItems" :key="shopItem.id">
-        <td>id = {{ shopItem.id }}</td>
+        <td>{{ shopItem.id }}</td>
         <td>{{ shopItem.name }}</td>
         <td>{{ shopItem.description }}</td>
         <td>{{ shopItem.price }}€</td>
@@ -139,7 +149,13 @@ const addCoupon = async () => {
 
 
 <style scoped>
-.admin_shop_container {
-  padding: 20px;
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th, td {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  text-align: left;  /* This aligns header + rows evenly */
 }
 </style>

@@ -17,6 +17,7 @@ import NavBar from "@/components/NavBar.vue";
 }
 
 html, body {
+  padding-top: 80px;
   height: 100%;
   width: 100%;
   font-family: Arial, sans-serif;
