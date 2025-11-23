@@ -1,6 +1,8 @@
 package com.example.veebilehekala.service;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -28,27 +30,39 @@ public class ShopItemService {
         return shopItemMapper.mapToDto(shopitem);
     }
 
-    public List<ShopItemResponseDto> getAllShopItems(Double min, Double max) {
+    public List<ShopItemResponseDto> getAllShopItems(Double min, Double max,List<Integer> categoryIds, String sort) {
         List<ShopItemResponseDto> items = shopItemRepository.findAll().stream()
                 .map(shopItemGet -> new ShopItemResponseDto(shopItemGet.getId(), shopItemGet.getName(),
                         shopItemGet.getDescription(), shopItemGet.getPrice(), shopItemGet.getCategory().getId(),
                         shopItemGet.getCategory().getName()))
                 .toList();
 
-        if (min == null && max == null) {
-            return items; // no filter → return all
+        // PRICE FILTER
+        double minFinal = (min != null) ? min : 0.0;
+        double maxFinal = (max != null) ? max : Double.MAX_VALUE;
+
+        List<ShopItemResponseDto> filtered = items.stream()
+                .filter(item -> item.getPrice() >= minFinal && item.getPrice() <= maxFinal)
+                .toList();
+
+        // CATEGORY FILTER
+        if (categoryIds != null && !categoryIds.isEmpty()) {
+            filtered = filtered.stream()
+                    .filter(i -> categoryIds.contains(i.getCategoryId()))
+                    .toList();
         }
 
-        if (min == null)
-            min = 0.0;
-        if (max == null)
-            max = Double.MAX_VALUE;
+        // SORTING
+        Comparator<ShopItemResponseDto> comparator = switch (sort) {
+            case "name_asc" -> Comparator.comparing(ShopItemResponseDto::getName);
+            case "name_desc" -> Comparator.comparing(ShopItemResponseDto::getName).reversed();
+            case "price_desc" -> Comparator.comparing(ShopItemResponseDto::getPrice).reversed();
+            default -> Comparator.comparing(ShopItemResponseDto::getPrice); // Price ascending
+        };
 
-        double minFinal = min;
-        double maxFinal = max;
-
-        return items.stream()
-                .filter(item -> item.getPrice() >= minFinal && item.getPrice() <= maxFinal)
+        // Sort the list
+        return filtered.stream()
+                .sorted(comparator)
                 .toList();
     }
 
