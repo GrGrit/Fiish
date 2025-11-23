@@ -40,9 +40,11 @@ public class ShopItemController {
     @Operation(summary = "Get all shop items", description = "Get all shop items")
     @ApiResponse(responseCode = "200", description = "Found and return shop items")
     public List<ShopItemResponseDto> getShopItems(
-            @RequestParam(name = "minPrice", required = false) Double minPrice,
-            @RequestParam(name = "maxPrice", required = false) Double maxPrice) {
-        return shopItemService.getAllShopItems(minPrice, maxPrice);
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) List<Integer> categories,
+            @RequestParam(defaultValue = "price_asc") String sort) {
+        return shopItemService.getAllShopItems(minPrice, maxPrice, categories, sort);
     }
 
     @PostMapping("admin")

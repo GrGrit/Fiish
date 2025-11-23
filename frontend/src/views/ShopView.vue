@@ -1,11 +1,10 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import apiClient from '@/services/api';
 import PriceFilter from '@/components/PriceFilter.vue';
 
 // SHOP DATA
 const shopItem = ref([]);
-const loading = ref(false);
 const error = ref(null);
 const sortOption = ref("price_asc");
 const rangeError = ref("");
@@ -37,20 +36,20 @@ const fetchCategories = async () => {
 
 // Load shop items
 const fetchShopItems = async () => {
-  loading.value = true;
+  error.value = null;
   try {
     const response = await apiClient.get('/shop', {
       params: {
         minPrice: priceRange.value.min,
-        maxPrice: priceRange.value.max
+        maxPrice: priceRange.value.max,
+        categories: selectedCategories.value,
+        sort: sortOption.value
       }
     });
     shopItem.value = response.data;
   } catch (err) {
     error.value = 'Failed to load products';
-    console.error('Error:', err);
-  } finally {
-    loading.value = false;
+    console.error(err);
   }
 };
 
@@ -126,29 +125,19 @@ const submitReview = async (item) => {
     alert('You have already added a review for this product or failed to submit review.');
   }
 };
-
-// FILTER + SORT ITEMS
-const filteredAndSortedItems = computed(() => {
-  let items = [...shopItem.value];
-
-  if (selectedCategories.value.length > 0) {
-    items = items.filter(item =>
-        selectedCategories.value.includes(item.categoryId)
-    );
-  }
-
-  switch (sortOption.value) {
-    case "name_asc":
-      return items.sort((a, b) => a.name.localeCompare(b.name));
-    case "name_desc":
-      return items.sort((a, b) => b.name.localeCompare(a.name));
-    case "price_desc":
-      return items.sort((a, b) => b.price - a.price);
-    case "price_asc":
-    default:
-      return items.sort((a, b) => a.price - b.price);
-  }
+// Listeners
+// when categories change → refetch
+watch(selectedCategories, () => {
+  fetchShopItems();
 });
+
+// when sorting changes → refetch
+watch(sortOption, () => {
+  fetchShopItems();
+});
+
+// Filter and sort
+const filteredAndSortedItems = computed(() => shopItem.value);
 </script>
 
 <template>
@@ -171,8 +160,8 @@ const filteredAndSortedItems = computed(() => {
 
     <!-- SORTING -->
     <div class="sort-bar">
-      <label>Sort by:</label>
-      <select v-model="sortOption">
+      <label for="sort-select">Sort by:</label>
+      <select id="sort-select" v-model="sortOption">
         <option value="price_asc">Price (Low → High)</option>
         <option value="price_desc">Price (High → Low)</option>
         <option value="name_asc">Name (A → Z)</option>
@@ -181,10 +170,10 @@ const filteredAndSortedItems = computed(() => {
     </div>
 
     <!-- LOADING -->
-    <div v-if="loading" class="loading">Loading Shop...</div>
+
 
     <!-- PRODUCT GRID -->
-    <div v-else-if="filteredAndSortedItems.length > 0" class="product-grid">
+    <div v-if="filteredAndSortedItems.length > 0" class="product-grid">
       <div v-for="item in filteredAndSortedItems" :key="item.id" class="product-card">
 
         <div class="item-image">
@@ -315,7 +304,7 @@ const filteredAndSortedItems = computed(() => {
 
 .cart-btn {
   border: none;
-  background: #4caf50;
+  background: #045e07;
   color: white;
   padding: 6px 12px;
   border-radius: 4px;
