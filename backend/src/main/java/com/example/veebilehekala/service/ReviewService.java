@@ -1,28 +1,31 @@
 package com.example.veebilehekala.service;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
 import com.example.veebilehekala.controller.review.ReviewDto;
 import com.example.veebilehekala.controller.review.ReviewResponseDto;
-import com.example.veebilehekala.controller.shopItem.ShopItemResponseDto;
 import com.example.veebilehekala.entity.Customer;
 import com.example.veebilehekala.entity.Review;
 import com.example.veebilehekala.entity.ShopItem;
+import com.example.veebilehekala.exception.ApplicationException;
 import com.example.veebilehekala.mapper.ReviewMapper;
 import com.example.veebilehekala.repository.ReviewRepository;
 import com.example.veebilehekala.repository.ShopItemRepository;
 import com.example.veebilehekala.repository.SignInRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ReviewService {
     private final ReviewMapper reviewMapper;
     private final ReviewRepository reviewRepository;
     private final SignInRepository signInRepository;
     private final ShopItemRepository shopItemRepository;
-
 
     public ReviewResponseDto createReview(ReviewDto request) {
 
@@ -31,7 +34,7 @@ public class ReviewService {
                 .existsByCustomerNameAndShopItemId(request.getCustomerName(), request.getShopItemId());
 
         if (exists) {
-            throw new RuntimeException("Customer already reviewed this product");
+            throw new ApplicationException("Customer already reviewed this product", 409);
         }
 
         // 2. Load referenced entities
@@ -48,19 +51,15 @@ public class ReviewService {
         review.setComment(request.getComment());
 
         reviewRepository.save(review);
-
+        log.info("Review created: {} by customer: {}", review.getId(), customer.getName());
         return reviewMapper.mapToDTO(review);
     }
 
     public List<ReviewResponseDto> getAllReviews() {
         return reviewRepository.findAll().stream()
-                .map(reviewGet -> new ReviewResponseDto(reviewGet.getId()
-                        , reviewGet.getCustomer().getName()
-                        , reviewGet.getShopItem().getId()
-                        , reviewGet.getShopItem().getName()
-                        , reviewGet.getRating()
-                        , reviewGet.getComment()
-                        , reviewGet.getCreatedAt()))
+                .map(reviewGet -> new ReviewResponseDto(reviewGet.getId(), reviewGet.getCustomer().getName(),
+                        reviewGet.getShopItem().getId(), reviewGet.getShopItem().getName(), reviewGet.getRating(),
+                        reviewGet.getComment(), reviewGet.getCreatedAt()))
                 .toList();
     }
 
@@ -73,8 +72,9 @@ public class ReviewService {
 
     public void deleteReview(Integer id) {
         if (!reviewRepository.existsById(id)) {
-            throw new RuntimeException("Review not found"); // or custom exception
+            throw new ApplicationException("Review not found", 404);
         }
         reviewRepository.deleteById(id);
+        log.info("Review deleted: {}", id);
     }
 }

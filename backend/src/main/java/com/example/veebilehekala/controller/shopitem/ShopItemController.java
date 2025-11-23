@@ -1,7 +1,7 @@
-package com.example.veebilehekala.controller.shopItem;
+package com.example.veebilehekala.controller.shopitem;
 
-import com.example.veebilehekala.service.ShopItemService;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,35 +13,49 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import com.example.veebilehekala.service.ShopItemService;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/")
+@Tag(name = "Shop Items", description = "Shop Items API")
 public class ShopItemController {
 
     private final ShopItemService shopItemService;
 
     @GetMapping("shop/{id}")
+    @Operation(summary = "Get shop item by id", description = "Get shop item by id")
+    @ApiResponse(responseCode = "200", description = "Found and return shop item")
     public ShopItemResponseDto getShopItemById(@PathVariable Integer id) {
         return shopItemService.getShopItemById(id);
     }
 
     @GetMapping("/shop")
+    @Operation(summary = "Get all shop items", description = "Get all shop items")
+    @ApiResponse(responseCode = "200", description = "Found and return shop items")
     public List<ShopItemResponseDto> getShopItems(
             @RequestParam(name = "minPrice", required = false) Double minPrice,
-            @RequestParam(name = "maxPrice", required = false) Double maxPrice
-    ) {
+            @RequestParam(name = "maxPrice", required = false) Double maxPrice) {
         return shopItemService.getAllShopItems(minPrice, maxPrice);
     }
 
     @PostMapping("admin")
+    @Operation(summary = "Create shop item", description = "Create new shop item")
+    @ApiResponse(responseCode = "201", description = "Shop item created")
     @ResponseStatus(HttpStatus.CREATED)
     public ShopItemResponseDto createShopItem(@RequestBody ShopItemDto shopItemDto) {
         return shopItemService.createShopItem(shopItemDto);
     }
 
     @DeleteMapping("admin/{id}")
+    @Operation(summary = "Delete shop item", description = "Delete shop item")
+    @ApiResponse(responseCode = "204", description = "Shop item deleted")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteItem(@PathVariable Integer id) {
         shopItemService.deleteShopItem(id);

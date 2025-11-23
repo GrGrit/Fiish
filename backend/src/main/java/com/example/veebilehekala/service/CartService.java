@@ -1,13 +1,15 @@
 package com.example.veebilehekala.service;
 
-import com.example.veebilehekala.controller.cartItem.AddToCartDto;
-import com.example.veebilehekala.controller.cartItem.CartItemResponseDto;
+import com.example.veebilehekala.controller.cartitem.AddToCartDto;
+import com.example.veebilehekala.controller.cartitem.CartItemResponseDto;
 import com.example.veebilehekala.entity.CartItem;
 import com.example.veebilehekala.entity.ShopItem;
 import com.example.veebilehekala.mapper.CartItemMapper;
 import com.example.veebilehekala.repository.*;
 import org.springframework.security.core.Authentication;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +18,7 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class CartService {
 
     private final CartItemRepository cartItemRepository;
@@ -42,6 +45,7 @@ public class CartService {
         cartItem.setShopItem(shopItem);
         cartItem.setQuantity(dto.getQuantity());
         CartItem saved = cartItemRepository.save(cartItem);
+        log.info("Cart item saved: {}", saved.getId());
         return cartItemMapper.toResponseDto(saved);
     }
 
@@ -59,12 +63,14 @@ public class CartService {
         if (!item.getUserId().equals(userId)) {
             throw new IllegalArgumentException("This item does not belong to you");
         }
+        log.info("Cart item deleted: {}", item.getId());
         cartItemRepository.delete(item);
     }
 
     @Transactional
     public void clearCart(Long userId) {
         cartItemRepository.deleteByUserId(userId);
+        log.info("Cart cleared for user: {}", userId);
     }
 
     public Long getUserIdFromAuth(Authentication authentication) {

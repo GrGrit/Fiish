@@ -1,24 +1,27 @@
 package com.example.veebilehekala.service;
 
-import com.example.veebilehekala.controller.shopItem.ShopItemDto;
-import com.example.veebilehekala.controller.shopItem.ShopItemResponseDto;
-import com.example.veebilehekala.mapper.ShopItemMapper;
-import com.example.veebilehekala.entity.Category;
-import com.example.veebilehekala.entity.ShopItem;
-import com.example.veebilehekala.repository.ShopItemRepository;
-import com.example.veebilehekala.repository.CategoryRepository;
-import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import com.example.veebilehekala.controller.shopitem.ShopItemDto;
+import com.example.veebilehekala.controller.shopitem.ShopItemResponseDto;
+import com.example.veebilehekala.entity.Category;
+import com.example.veebilehekala.entity.ShopItem;
+import com.example.veebilehekala.mapper.ShopItemMapper;
+import com.example.veebilehekala.repository.CategoryRepository;
+import com.example.veebilehekala.repository.ShopItemRepository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ShopItemService {
     private final ShopItemMapper shopItemMapper;
     private final ShopItemRepository shopItemRepository;
     private final CategoryRepository categoryRepository;
-
 
     public ShopItemResponseDto getShopItemById(Integer id) {
         ShopItem shopitem = shopItemRepository.findById(id).get();
@@ -27,11 +30,8 @@ public class ShopItemService {
 
     public List<ShopItemResponseDto> getAllShopItems(Double min, Double max) {
         List<ShopItemResponseDto> items = shopItemRepository.findAll().stream()
-                .map(shopItemGet -> new ShopItemResponseDto(shopItemGet.getId()
-                        , shopItemGet.getName()
-                        , shopItemGet.getDescription()
-                        , shopItemGet.getPrice()
-                , shopItemGet.getCategory().getId(),
+                .map(shopItemGet -> new ShopItemResponseDto(shopItemGet.getId(), shopItemGet.getName(),
+                        shopItemGet.getDescription(), shopItemGet.getPrice(), shopItemGet.getCategory().getId(),
                         shopItemGet.getCategory().getName()))
                 .toList();
 
@@ -39,9 +39,10 @@ public class ShopItemService {
             return items; // no filter → return all
         }
 
-        if (min == null) min = 0.0;
-        if (max == null) max = Double.MAX_VALUE;
-
+        if (min == null)
+            min = 0.0;
+        if (max == null)
+            max = Double.MAX_VALUE;
 
         double minFinal = min;
         double maxFinal = max;
@@ -56,6 +57,7 @@ public class ShopItemService {
             throw new IllegalArgumentException("Item with id " + id + " does not exist");
         }
         shopItemRepository.deleteById(id);
+        log.info("Shop item deleted: {}", id);
     }
 
     public ShopItemResponseDto createShopItem(ShopItemDto shopItemDto) {
@@ -69,6 +71,7 @@ public class ShopItemService {
         shopItem.setCategory(category);
 
         ShopItem savedShopItem = shopItemRepository.save(shopItem);
+        log.info("Shop item created: {}", savedShopItem.getId());
 
         return new ShopItemResponseDto(savedShopItem.getId(),
                 savedShopItem.getName(),
