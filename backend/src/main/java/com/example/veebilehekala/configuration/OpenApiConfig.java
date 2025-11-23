@@ -17,16 +17,16 @@ public class OpenApiConfig {
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Book Store API")
+                        .title("Fishing equipment store API")
                         .version("1.0")
-                        .description("REST API for Book Store Application")
+                        .description("REST API for fishing equipment Store Application")
                         .contact(new Contact()
-                                .name("Development Team")
-                                .email("dev@bookstore.com")))
+                                .name("FIISH E-Store Team")
+                                .email("SanderR999@gmail.com")))
                 .servers(List.of(
                         new Server().url("http://localhost:8080")
                                 .description("Local"),
-                        new Server().url("https://api.bookstore.com")
+                        new Server().url("https://fiish.ddns.net/")
                                 .description("Prod")
                 ));
     }

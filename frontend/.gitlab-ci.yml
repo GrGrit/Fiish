@@ -10,6 +10,8 @@ variables:
 build:
   stage: build
   image: node:latest
+  only:
+    - main
   script:
     - cd frontend
     - npm ci
@@ -21,6 +23,8 @@ build:
 dockerize:
   stage: dockerize
   image: docker:latest
+  only:
+    - main
   services:
     - docker:dind
   variables:
