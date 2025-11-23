@@ -1,5 +1,5 @@
 <script setup>
-import {ref, onMounted, reactive} from 'vue';
+import {onMounted, reactive} from 'vue';
 import apiClient from "@/services/api.js";
 import { useRouter } from 'vue-router'
 
@@ -78,7 +78,3 @@ const login = async () => {
 </div>
 
 </template>
-
-<style>
-
-</style>
