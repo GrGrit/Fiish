@@ -7,6 +7,9 @@ const loading = ref(false)
 const error = ref(null)
 const isLoggedIn = ref(true)
 
+const couponCode = ref('')
+
+
 // NEW: state for reviews
 const reviewText = ref({})      // { [itemId]: 'text' }
 const reviewRating = ref({})    // { [itemId]: 1-5 }
@@ -106,6 +109,17 @@ const submitReview = async (item) => {
   }
 }
 
+const applyCoupon = async () => {
+  try {
+    const response = await apiClient.get(`/coupons/${couponCode.value}`)
+    alert('Coupon applied successfully')
+    couponCode.value = ''
+  } catch (err) {
+    alert('Failed to apply coupon')
+    couponCode.value = ''
+  }
+}
+
 onMounted(() => {
   fetchItems()
 })
@@ -175,6 +189,10 @@ onMounted(() => {
             <span class="price">€{{ item.price?.toFixed(2) }}</span>
           </div>
         </div>
+        <form @submit.prevent="applyCoupon">
+          <input type="text" v-model="couponCode" placeholder="Enter coupon code" class="coupon-input" />
+          <button type="submit" class="apply-coupon-btn">Apply Coupon</button>
+        </form>
         <div class="cart-footer">
           <button @click="clearCart" class="clear-cart-btn">Clear Cart</button>
           <div class="total-amount">Total: €{{ subtotal.toFixed(2) }}</div>

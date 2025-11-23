@@ -71,6 +71,22 @@ const addCategory = async () => {
   alert('Category added successfully!');
 }
 
+const coupon = ref({
+  code: '',
+  discount: null
+})
+
+const addCoupon = async () => {
+  try {
+    const response = await apiClient.post('/coupons/add', coupon.value)
+    alert('Coupon added successfully!');
+    Object.assign(coupon.value, {code: '', discount: null})
+  } catch (err) {
+    console.error('Failed to add coupon', err)
+    alert('Failed to add coupon')
+  }
+}
+
 </script>
 <template>
   <div class="admin_shop_container">
@@ -91,6 +107,11 @@ const addCategory = async () => {
         </option>
       </select>
       <button type="submit">Create Shop Item</button>
+    </form>
+    <form @submit.prevent="addCoupon">
+      <input type="text" v-model="coupon.code" placeholder="Enter coupon code" class="coupon-input" />
+      <input type="number" v-model.number="coupon.discount" step="0.01" min="0" max="1" placeholder="Enter discount" class="discount-input" />
+      <button type="submit" class="add-coupon-btn">Add Coupon</button>
     </form>
 
     <div v-if="loading">Loading items...</div>
