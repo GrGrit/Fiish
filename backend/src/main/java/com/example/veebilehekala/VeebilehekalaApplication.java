@@ -2,7 +2,6 @@ package com.example.veebilehekala;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @SpringBootApplication
@@ -12,10 +11,4 @@ public class VeebilehekalaApplication {
     public static void main(String[] args) {
         SpringApplication.run(VeebilehekalaApplication.class, args);
     }
-
-    @GetMapping("/")
-    public String root() {
-        return "Server is running! Try /swagger-ui.html or /v3/api-docs";
-    }
-
 }
