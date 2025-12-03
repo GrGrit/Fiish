@@ -128,5 +128,71 @@
         </createTable>
     </changeSet>
 
+    <changeSet id="2025-03-12 Orders table" author="Markus">
+        <createTable tableName="orders">
+            <column name="id" type="int" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="customer_id" type="int">
+                <constraints nullable="false"
+                             foreignKeyName="fk_orders_customer"
+                             references="customer(id)"/>
+            </column>
+
+            <column name="total_price" type="float">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="coupon_id" type="int">
+                <constraints nullable="true"
+                             foreignKeyName="fk_orders_coupon"
+                             references="coupon(id)"/>
+            </column>
+
+            <column name="created_at" type="timestamp"
+                    defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+
+    <changeSet id="2025-03-12 Order items table" author="Markus">
+        <createTable tableName="order_item">
+            <column name="id" type="int" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="order_id" type="int">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="shop_item_id" type="int">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="name_snapshot" type="text"/>
+            <column name="category_snapshot" type="text"/>
+            <column name="unit_price" type="float"/>
+            <column name="quantity" type="int" defaultValueNumeric="1"/>
+        </createTable>
+
+        <!--  FK to orders (order delete deletes its items) -->
+        <addForeignKeyConstraint
+                baseTableName="order_item"
+                baseColumnNames="order_id"
+                constraintName="fk_order_item_order"
+                referencedTableName="orders"
+                referencedColumnNames="id"
+                onDelete="CASCADE"/>
+
+        <!--  FK to shop_item (shop item deletion sets it to null) -->
+        <addForeignKeyConstraint
+                baseTableName="order_item"
+                baseColumnNames="shop_item_id"
+                constraintName="fk_order_item_shop_item"
+                referencedTableName="shop_item"
+                referencedColumnNames="id"
+                onDelete="SET NULL"/>
+    </changeSet>
 
 </databaseChangeLog>
