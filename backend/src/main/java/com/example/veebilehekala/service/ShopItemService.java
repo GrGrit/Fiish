@@ -1,9 +1,9 @@
 package com.example.veebilehekala.service;
 
-import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
-
+import com.example.veebilehekala.repository.ShopItemSpecifications;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.example.veebilehekala.controller.shopitem.ShopItemDto;
@@ -26,45 +26,43 @@ public class ShopItemService {
     private final CategoryRepository categoryRepository;
 
     public ShopItemResponseDto getShopItemById(Integer id) {
-        ShopItem shopitem = shopItemRepository.findById(id).get();
-        return shopItemMapper.mapToDto(shopitem);
+        ShopItem shopItem = shopItemRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "ShopItem not found with id " + id
+                ));
+        return shopItemMapper.mapToDto(shopItem);
     }
 
-    public List<ShopItemResponseDto> getAllShopItems(Double min, Double max,List<Integer> categoryIds, String sort) {
-        List<ShopItemResponseDto> items = shopItemRepository.findAll().stream()
-                .map(shopItemGet -> new ShopItemResponseDto(shopItemGet.getId(), shopItemGet.getName(),
-                        shopItemGet.getDescription(), shopItemGet.getPrice(), shopItemGet.getCategory().getId(),
-                        shopItemGet.getCategory().getName()))
-                .toList();
-
-        // PRICE FILTER
-        double minFinal = (min != null) ? min : 0.0;
-        double maxFinal = (max != null) ? max : Double.MAX_VALUE;
-
-        List<ShopItemResponseDto> filtered = items.stream()
-                .filter(item -> item.getPrice() >= minFinal && item.getPrice() <= maxFinal)
-                .toList();
-
-        // CATEGORY FILTER
-        if (categoryIds != null && !categoryIds.isEmpty()) {
-            filtered = filtered.stream()
-                    .filter(i -> categoryIds.contains(i.getCategoryId()))
-                    .toList();
-        }
-
-        // SORTING
-        Comparator<ShopItemResponseDto> comparator = switch (sort) {
-            case "name_asc" -> Comparator.comparing(ShopItemResponseDto::getName);
-            case "name_desc" -> Comparator.comparing(ShopItemResponseDto::getName).reversed();
-            case "price_desc" -> Comparator.comparing(ShopItemResponseDto::getPrice).reversed();
-            default -> Comparator.comparing(ShopItemResponseDto::getPrice); // Price ascending
+    public List<ShopItemResponseDto> getAllShopItems(
+            Double min,
+            Double max,
+            List<Integer> categoryIds,
+            String sort
+    ) {
+        Sort sortSpec = switch (sort == null ? "" : sort) {
+            case "name_asc"  -> Sort.by("name").ascending();
+            case "name_desc" -> Sort.by("name").descending();
+            case "price_desc"-> Sort.by("price").descending();
+            default          -> Sort.by("price").ascending();
         };
 
-        // Sort the list
-        return filtered.stream()
-                .sorted(comparator)
+        return shopItemRepository
+                .findAll(
+                        ShopItemSpecifications.withFilters(min, max, categoryIds),
+                        sortSpec
+                )
+                .stream()
+                .map(i -> new ShopItemResponseDto(
+                        i.getId(),
+                        i.getName(),
+                        i.getDescription(),
+                        i.getPrice(),
+                        i.getCategory().getId(),
+                        i.getCategory().getName()
+                ))
                 .toList();
     }
+
 
     public void deleteShopItem(Integer id) {
         if (!shopItemRepository.existsById(id)) {
