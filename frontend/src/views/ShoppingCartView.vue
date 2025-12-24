@@ -13,16 +13,6 @@ const buying = ref(false)
 
 const couponCode = ref('')
 
-// 1 review, 2 reviews
-const formatReviewLabel = (count) => {
-  return count === 1 ? "review" : "reviews";
-};
-
-// NEW: state for reviews
-const reviewText = ref({})      // { [itemId]: 'text' }
-const reviewRating = ref({})    // { [itemId]: 1-5 }
-const showReviewForm = ref({})  // { [itemId]: true/false }
-const reviewMessage = ref(null)
 
 const fetchItems = async () => {
   const token = localStorage.getItem('user-token')
@@ -76,14 +66,8 @@ const subtotal = computed(() => {
   return items.value.reduce((sum, item) => sum + (item.price || 0), 0)
 })
 
-const toggleReviewForm = (itemId) => {
-  showReviewForm.value[itemId] = !showReviewForm.value[itemId]
-  reviewMessage.value = null
-}
-
-const submitReview = async (item) => {
+const submitReview = async ({item, rating, text }) => {
   try {
-    reviewMessage.value = null
     const token = localStorage.getItem('user-token')
     const tokenData = JSON.parse(atob(token.split('.')[1]))
     const username = tokenData.sub
@@ -93,8 +77,8 @@ const submitReview = async (item) => {
         {
           customerName: username,
           shopItemId: item.shopItemId,
-          rating: Number(reviewRating.value[item.id] || 0),
-          comment: reviewText.value[item.id] || ''
+          rating: rating,
+          comment: text
         },
         {
           headers: {
@@ -103,9 +87,6 @@ const submitReview = async (item) => {
         }
 
     )
-
-    reviewMessage.value = `Review saved for "${item.name}".`
-    showReviewForm.value[item.id] = false
 
     alert(`Review successfully added for "${item.name}"!`)
     await fetchReviewStats([item]);

@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,6 +31,11 @@ public class ReviewController {
     @ApiResponse(responseCode = "201", description = "Review created")
     public ReviewResponseDto createReview(@RequestBody ReviewDto request) {
         return reviewService.createReview(request);
+    }
+
+    @PutMapping("{shopItemId}")
+    public ReviewResponseDto updateReview(@PathVariable Long shopItemId, @RequestBody ReviewDto request) {
+        // TODO;
     }
 
     @GetMapping

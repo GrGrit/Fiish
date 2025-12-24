@@ -1,5 +1,6 @@
 <script setup>
-import { ref } from 'vue'
+
+import ReviewBox from "@/components/ReviewBox.vue";
 
 const props = defineProps({
   item: Object,
@@ -9,26 +10,18 @@ const props = defineProps({
   isLoggedIn: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['submit-review'])
-
-const showReviewForm = ref(false)
-const rating = ref(null)
-const text = ref('')
-
-const toggleReview = () => {
-  showReviewForm.value = !showReviewForm.value
-}
-
-const submit = () => {
+const submitReview = (payload) => {
   emit('submit-review', {
     item: props.item,
-    rating: rating.value,
-    text: text.value
+    rating: payload.rating,
+    text: payload.text
   })
-  showReviewForm.value = false
-  rating.value = null
-  text.value = ''
 }
+
+
+const emit = defineEmits(['submit-review'])
+
+
 </script>
 
 <template>
@@ -39,54 +32,20 @@ const submit = () => {
 
     <div class="item-details">
       <h3 class="item-name">{{ item.name }}</h3>
-
-      <p v-if="showReviews" class="review-info">
-        ⭐ {{ reviewAvg?.toFixed(1) || 0 }}
-        ({{ reviewCount || 0 }} reviews)
-      </p>
-
       <p class="item-description">{{ item.description }}</p>
 
-      <!-- REVIEW -->
-      <div
-          v-if="isLoggedIn && showReviews"
-          class="review-section"
-      >
-        <button
-            class="review-toggle"
-            @click="toggleReview"
-        >
-          {{ showReviewForm ? 'Cancel review' : 'Leave a review' }}
-        </button>
+      <ReviewBox
+          :rating="item.review?.rating"
+          :text="item.review?.text"
+          :review-avg="reviewAvg"
+          :review-count="reviewCount"
+          :show-summary="showReviews"
+          :can-review="isLoggedIn"
+          @submit="submitReview"
+      />
 
-        <div
-            v-if="showReviewForm"
-            class="review-form"
-        >
-          <label class="review-label">
-            Rating:
-            <select v-model="rating">
-              <option disabled value="">Rating</option>
-              <option v-for="n in 5" :key="n" :value="n">
-                {{ n }}
-              </option>
-            </select>
-          </label>
 
-          <textarea
-              v-model="text"
-              class="review-textarea"
-              placeholder="Write review..."
-          />
 
-          <button
-              :disabled="!rating"
-              @click="submit"
-          >
-            Submit Review
-          </button>
-        </div>
-      </div>
     </div>
 
     <div class="item-price">
@@ -149,34 +108,4 @@ const submit = () => {
   color: #111827;
 }
 
-.review-section {
-  margin-top: 8px;
-}
-
-.review-toggle {
-  border: none;
-  background: none;
-  color: #0066c0;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.review-toggle:hover {
-  color: #c45500;
-  text-decoration: underline;
-}
-
-.review-form {
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.review-textarea {
-  width: 100%;
-  min-height: 60px;
-  padding: 6px;
-  font-size: 13px;
-}
 </style>

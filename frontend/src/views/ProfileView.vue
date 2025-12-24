@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import apiClient from '@/services/api'
+import ReviewBox from "@/components/ReviewBox.vue";
 
 const profile = ref(null)
 const orders = ref([])
@@ -8,6 +9,73 @@ const loading = ref(false)
 const error = ref(null)
 const isLoggedIn = ref(false)
 const expandedOrderId = ref(null)
+const reviewAvg = ref({})
+const reviewCount = ref({})
+
+const loadReviewStatsForOrder = async (order) => {
+  for (const item of order.items) {
+    const shopItemId = item.shopItemId
+
+    // Already loaded → skip
+    if (reviewAvg.value[shopItemId] !== undefined) continue
+
+    try {
+      const [avgRes, countRes] = await Promise.all([
+        apiClient.get(`reviews/Avg/${shopItemId}`),
+        apiClient.get(`reviews/Amount/${shopItemId}`)
+      ])
+
+      reviewAvg.value[shopItemId] = avgRes.data
+      reviewCount.value[shopItemId] = countRes.data
+    } catch {
+      reviewAvg.value[shopItemId] = 0
+      reviewCount.value[shopItemId] = 0
+    }
+  }
+}
+
+const submitReview = async ({ rating, text }, item) => {
+  try {
+
+    const token = localStorage.getItem('user-token');
+    const tokenData = JSON.parse(atob(token.split('.')[1]));
+    const username = tokenData.sub;
+
+    await apiClient.post(
+        '/reviews',
+        {
+          customerName: username,
+          shopItemId: item.shopItemId,
+          rating,
+          comment: text
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+    );
+
+    alert(`Review successfully added for "${item.name}"!`);
+    item.review = {
+      rating,
+      text
+    }
+
+    // refresh global stats for this product
+    const [avgRes, countRes] = await Promise.all([
+      apiClient.get(`reviews/Avg/${item.shopItemId}`),
+      apiClient.get(`reviews/Amount/${item.shopItemId}`)
+    ])
+
+    reviewAvg.value[item.shopItemId] = avgRes.data
+    reviewCount.value[item.shopItemId] = countRes.data
+  } catch (err) {
+    console.error('Error submitting review:', err);
+    alert('You have already added a review for this product or failed to submit review.');
+  }
+};
+
 
 const fetchProfile = async () => {
   try {
@@ -51,6 +119,8 @@ const toggleOrder = async (orderId) => {
     const res = await apiClient.get(`/order/${orderId}`)
     order.items = res.data.items
   }
+
+  await loadReviewStatsForOrder(order)
 }
 
 onMounted(() => {
@@ -101,11 +171,21 @@ onMounted(() => {
           </thead>
           <tbody>
           <tr v-for="item in order.items" :key="item.id">
-            <td>{{ item.productName }}</td>
+            <td>{{ item.productName }}
+              <ReviewBox
+                  :rating="item.review?.rating"
+                  :text="item.review?.text"
+                  :review-avg="reviewAvg[item.shopItemId]"
+                  :review-count="reviewCount[item.shopItemId]"
+                  :show-summary="true"
+                  :can-review="true"
+                  @submit="payload => submitReview(payload, item)"
+              /></td>
             <td>{{ item.productCategory }}</td>
             <td>{{ item.unitPrice }} €</td>
             <td>{{ item.quantity }}</td>
             <td>{{ (item.unitPrice * item.quantity).toFixed(2) }} €</td>
+
           </tr>
           <tr class="order-total-row">
             <td colspan="4"><strong>Total</strong></td>
