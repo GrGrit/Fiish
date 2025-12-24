@@ -1,16 +1,20 @@
 <script setup>
 import {ref, onMounted} from 'vue';
 import apiClient from '@/services/api'
+import ShopItemCard from "@/components/ShopItemCard.vue";
 const shopItems = ref([])
 const loading = ref(false)
 const error = ref(null)
 const categories = ref([])
+const reviewAvg = ref({})
+const reviewCount = ref({})
 
 const fetchShopItems = async () => {
   loading.value = true
   try {
     const response = await apiClient.get('/shop')
     shopItems.value = response.data
+    await fetchReviewStats(shopItems.value)
   } catch (err) {
     error.value = 'Failed to load Shop Items'
     console.error('Error:', err)
@@ -19,9 +23,25 @@ const fetchShopItems = async () => {
   }
 }
 
+const fetchReviewStats = async (items) => {
+  for (const item of items) {
+    try {
+      const avgRes = await apiClient.get(`reviews/Avg/${item.id}`)
+      const countRes = await apiClient.get(`reviews/Amount/${item.id}`)
+
+      reviewAvg.value[item.id] = avgRes.data
+      reviewCount.value[item.id] = countRes.data
+    } catch {
+      reviewAvg.value[item.id] = 0
+      reviewCount.value[item.id] = 0
+    }
+  }
+}
+
 onMounted(() => {
   fetchShopItems()
   fetchCategories()
+
 })
 
 const deleteItem = async (id) => {
@@ -48,11 +68,6 @@ const addShopItem = async () => {
 const category = ref({
   name: '',
 })
-
-const getCategoryName = (id) => {
-  const cat = categories.value.find(c => c.id === id)
-  return cat ? cat.name : 'Unknown'
-}
 
 const fetchCategories = async () => {
   try {
@@ -114,39 +129,26 @@ const addCoupon = async () => {
       <button type="submit" class="add-coupon-btn">Add Coupon</button>
     </form>
 
-    <table v-if="shopItems.length > 0">
-      <thead>
-      <tr>
-        <th>ID</th>
-
-        <th>Name</th>
-        <th>Description</th>
-        <th>Price (€)</th>
-        <th>Category</th>
-        <th>Actions</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr v-for="shopItem in shopItems" :key="shopItem.id">
-        <td>{{ shopItem.id }}</td>
-        <td>{{ shopItem.name }}</td>
-        <td>{{ shopItem.description }}</td>
-        <td>{{ shopItem.price }}€</td>
-        <td>{{ getCategoryName(shopItem.categoryId) }}</td>
-        <td>
-          <button @click="deleteItem(shopItem.id)">Delete item</button>
-        </td>
-      </tr>
-      </tbody>
-    </table>
+    <div v-if="shopItems.length > 0" class="product-grid">
+      <ShopItemCard
+          v-for="item in shopItems"
+          :key="item.id"
+          :item="item"
+          :review-avg="reviewAvg[item.id]"
+          :review-count="reviewCount[item.id]"
+          :show-reviews="true"
+          :is-logged-in="false"
+      >
+        <template #actions>
+          <button @click="deleteItem(item.id)">Delete</button>
+        </template>
+      </ShopItemCard>
+    </div>
     <p v-else>No items found.</p>
 
 
   </div>
 </template>
-
-
-
 
 <style scoped>
 table {
@@ -156,6 +158,6 @@ table {
 th, td {
   padding: 8px 12px;
   border: 1px solid #ddd;
-  text-align: left;  /* This aligns header + rows evenly */
+  text-align: left;
 }
 </style>
