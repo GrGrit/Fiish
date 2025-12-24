@@ -47,7 +47,7 @@ public class OrderService {
                     .orElseThrow(() -> new IllegalArgumentException("Shop item not found: " + itemDto.getShopItemId()));
 
             OrderItem orderItem = new OrderItem();
-            orderItem.setOrder(order); // set owning side
+            orderItem.setOrder(order);
             orderItem.setShopItem(shopItem);
             orderItem.setProductName(shopItem.getName());
             orderItem.setProductCategory(shopItem.getCategory().getName());
@@ -81,7 +81,7 @@ public class OrderService {
     // GET ALL ORDERS FOR ONE CUSTOMER (purchase history)
     @Transactional(readOnly = true)
     public List<OrderResponseDto> getOrdersByCustomer(String customerName) {
-        List<Order> orders = ordersRepository.findByCustomerName(customerName);
+        List<Order> orders = ordersRepository.findByCustomer_UsernameIgnoreCase(customerName);
         return orders.stream()
                 .map(orderMapper::toDto)
                 .toList();

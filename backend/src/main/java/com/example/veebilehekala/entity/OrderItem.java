@@ -1,5 +1,6 @@
 package com.example.veebilehekala.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -23,8 +24,13 @@ public class OrderItem {
     @JoinColumn(name = "shop_item_id", nullable = true)
     private ShopItem shopItem;
 
+    @Column(name = "name_snapshot")
     private String productName;
+
+    @Column(name = "category_snapshot")
     private String productCategory;
+
+    @Column(name = "unit_price")
     private double unitPrice;
     private int quantity;
 
