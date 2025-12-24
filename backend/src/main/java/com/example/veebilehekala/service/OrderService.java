@@ -19,16 +19,15 @@ public class OrderService {
 
     private final OrderRepository ordersRepository;
     private final SignInRepository signInRepository;
-    private final ShopItemRepository shopItemRepository;
+    private final CartItemRepository cartItemRepository;
     private final CouponRepository couponRepository;
     private final OrderMapper orderMapper;
 
-    // CREATE ORDER
     @Transactional
-    public OrderResponseDto createOrder(CreateOrderDto dto) {
+    public OrderResponseDto createOrder(String username, CreateOrderDto dto) {
 
-        Customer customer = signInRepository.findByUsernameIgnoreCase(dto.getCustomerName())
-                .orElseThrow(() -> new IllegalArgumentException("Customer not found: " + dto.getCustomerName()));
+        Customer customer = signInRepository.findByUsernameIgnoreCase(username)
+                .orElseThrow(() -> new IllegalArgumentException("Customer not found: " + username));
 
         Order order = new Order();
         order.setCustomer(customer);
@@ -42,9 +41,14 @@ public class OrderService {
 
         float total = 0f;
 
-        for (CreateOrderItemDto itemDto : dto.getItems()) {
-            ShopItem shopItem = shopItemRepository.findById(itemDto.getShopItemId())
-                    .orElseThrow(() -> new IllegalArgumentException("Shop item not found: " + itemDto.getShopItemId()));
+        List<CartItem> cartItems = cartItemRepository.findByUserId(customer.getId());
+
+        if (cartItems.isEmpty()) {
+            throw new IllegalStateException("Cart is empty");
+        }
+
+        for (CartItem cartItem : cartItems) {
+            ShopItem shopItem = cartItem.getShopItem();
 
             OrderItem orderItem = new OrderItem();
             orderItem.setOrder(order);
@@ -52,14 +56,14 @@ public class OrderService {
             orderItem.setProductName(shopItem.getName());
             orderItem.setProductCategory(shopItem.getCategory().getName());
             orderItem.setUnitPrice(shopItem.getPrice());
-            orderItem.setQuantity(itemDto.getQuantity());
+            orderItem.setQuantity(cartItem.getQuantity());
 
-            order.getItems().add(orderItem); // add to list
+            order.getItems().add(orderItem);
 
-            total += shopItem.getPrice() * itemDto.getQuantity();
+            total += shopItem.getPrice() * cartItem.getQuantity();
         }
 
-        // apply coupon if present (simple percentage discount example)
+        // apply coupon if present
         if (order.getCoupon() != null) {
             total = (float) (total * (1 - order.getCoupon().getDiscount()));
         }
@@ -67,10 +71,10 @@ public class OrderService {
         order.setTotalPrice(total);
 
         Order saved = ordersRepository.save(order);
+        cartItemRepository.deleteAll(cartItems);
         return orderMapper.toDto(saved);
     }
 
-    // GET SINGLE ORDER
     @Transactional(readOnly = true)
     public OrderResponseDto getOrderById(Integer id) {
         Order order = ordersRepository.findById(id)
@@ -78,7 +82,6 @@ public class OrderService {
         return orderMapper.toDto(order);
     }
 
-    // GET ALL ORDERS FOR ONE CUSTOMER (purchase history)
     @Transactional(readOnly = true)
     public List<OrderResponseDto> getOrdersByCustomer(String customerName) {
         List<Order> orders = ordersRepository.findByCustomer_UsernameIgnoreCase(customerName);

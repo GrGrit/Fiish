@@ -14,7 +14,7 @@ public class OrderResponseDto {
     private Integer id;
     private String customerName;
     private float price;
-    private int couponId;
+    private Integer couponId;
     private LocalDateTime timestamp;
 
     private List<OrderItemResponseDto> items;

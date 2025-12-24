@@ -2,6 +2,7 @@ package com.example.veebilehekala.controller.order;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.veebilehekala.service.OrderService;
@@ -24,8 +25,9 @@ public class OrderController {
     @Operation(summary = "Create order", description = "Create a new order")
     @ApiResponse(responseCode = "201", description = "Order created")
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderResponseDto createOrder(@RequestBody CreateOrderDto dto) {
-        return orderService.createOrder(dto);
+    public OrderResponseDto createOrder(@RequestBody(required = false) CreateOrderDto dto, Authentication authentication) {
+        String username = authentication.getName();
+        return orderService.createOrder(username, dto);
     }
 
     @GetMapping("/{id}")

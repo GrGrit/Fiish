@@ -8,6 +8,7 @@ const error = ref(null)
 const isLoggedIn = ref(true)
 const reviewAvg = ref({});
 const reviewCount = ref({});
+const buying = ref(false)
 
 const couponCode = ref('')
 
@@ -84,10 +85,8 @@ const submitReview = async (item) => {
     reviewMessage.value = null
     const token = localStorage.getItem('user-token')
     const tokenData = JSON.parse(atob(token.split('.')[1]))
-    const username = tokenData.sub  // or tokenData.username
+    const username = tokenData.sub
 
-    // IMPORTANT: use product id, not cart item id
-    // make sure your backend returns item.shopItemId in cart DTO
     await apiClient.post(
         '/reviews',
         {
@@ -107,7 +106,6 @@ const submitReview = async (item) => {
     reviewMessage.value = `Review saved for "${item.name}".`
     showReviewForm.value[item.id] = false
 
-    // SUCCESS ALERT
     alert(`Review successfully added for "${item.name}"!`)
     await fetchReviewStats([item]);
 
@@ -134,6 +132,34 @@ const fetchReviewStats = async (items) => {
     }
   }
 };
+
+const buyNow = async () => {
+  if (items.value.length === 0) {
+    alert('Your cart is empty')
+    return
+  }
+
+  if (!confirm('Place order now?')) return
+
+  buying.value = true
+  try {
+    const response = await apiClient.post('/order', {
+      couponId: couponCode.value ? null : null
+      // shits broken idk fix later
+    })
+
+    alert(`Order #${response.data.id} placed successfully!`)
+
+    items.value = []
+    couponCode.value = ''
+
+  } catch (err) {
+    console.error('Order failed', err)
+    alert('Failed to place order')
+  } finally {
+    buying.value = false
+  }
+}
 
 const applyCoupon = async () => {
   try {
@@ -226,6 +252,13 @@ onMounted(() => {
         <div class="cart-footer">
           <button @click="clearCart" class="clear-cart-btn">Clear Cart</button>
           <div class="total-amount">Total: €{{ subtotal.toFixed(2) }}</div>
+          <button
+              @click="buyNow"
+              :disabled="buying || items.length === 0"
+              class="buy-btn"
+          >
+            {{ buying ? 'Placing order...' : 'Order now' }}
+          </button>
         </div>
       </div>
 
@@ -250,6 +283,22 @@ onMounted(() => {
   font-size: 13px;
   cursor: pointer;
   padding: 0;
+}
+
+.buy-btn {
+  background: #006994;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.buy-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
 }
 
 .review-toggle:hover {
