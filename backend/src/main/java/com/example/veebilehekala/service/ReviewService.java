@@ -1,6 +1,7 @@
 package com.example.veebilehekala.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -30,10 +31,10 @@ public class ReviewService {
     public ReviewResponseDto createReview(ReviewDto request) {
 
         // 1. Check for duplicates (one review per customer per product)
-        boolean exists = reviewRepository
-                .existsByCustomerNameAndShopItemId(request.getCustomerName(), request.getShopItemId());
+        Optional<Review> exists = reviewRepository
+                .findByCustomerNameAndShopItemId(request.getCustomerName(), request.getShopItemId());
 
-        if (exists) {
+        if (exists.isPresent()) {
             throw new ApplicationException("Customer already reviewed this product", 409);
         }
 
@@ -63,6 +64,15 @@ public class ReviewService {
                 .toList();
     }
 
+    public double getReviewAvgByShopItem(Integer shopItemId) {
+        return reviewRepository.findAverageRatingByShopItemId(shopItemId);
+    }
+
+    public long getCountByShopItem(Integer shopItemId) {
+        return reviewRepository.countByShopItemId(shopItemId);
+    }
+
+
     public List<ReviewResponseDto> getReviewsByShopItem(Integer shopItemId) {
         return reviewRepository.findByShopItemId(shopItemId)
                 .stream()
@@ -77,4 +87,12 @@ public class ReviewService {
         reviewRepository.deleteById(id);
         log.info("Review deleted: {}", id);
     }
+
+    public ReviewResponseDto getUserReview(String username, Integer shopItemId) {
+        return reviewRepository
+                .findByCustomerNameAndShopItemId(username, shopItemId)
+                .map(reviewMapper::mapToDTO)
+                .orElse(null);
+    }
+
 }

@@ -26,8 +26,8 @@ const fetchShopItems = async () => {
 const fetchReviewStats = async (items) => {
   for (const item of items) {
     try {
-      const avgRes = await apiClient.get(`reviews/Avg/${item.id}`)
-      const countRes = await apiClient.get(`reviews/Amount/${item.id}`)
+      const avgRes = await apiClient.get(`reviews/${item.id}/Avg`)
+      const countRes = await apiClient.get(`reviews/${item.id}/Amount`)
 
       reviewAvg.value[item.id] = avgRes.data
       reviewCount.value[item.id] = countRes.data
@@ -104,7 +104,8 @@ const addCoupon = async () => {
 
 </script>
 <template>
-  <div class="admin_shop_container">
+  <div class="page-container">
+    <div class="page-card">
     <h1>Shop management</h1>
     <p>This is where we'll manage items in our shop!</p>
     <form @submit.prevent="addCategory">
@@ -145,8 +146,7 @@ const addCoupon = async () => {
       </ShopItemCard>
     </div>
     <p v-else>No items found.</p>
-
-
+    </div>
   </div>
 </template>
 

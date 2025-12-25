@@ -103,8 +103,8 @@ const fetchReviewStats = async (items) => {
     try {
       const shopItemId = item.shopItemId
 
-      const avgRes = await apiClient.get(`reviews/Avg/${shopItemId}`)
-      const countRes = await apiClient.get(`reviews/Amount/${shopItemId}`)
+      const avgRes = await apiClient.get(`reviews/${shopItemId}/Avg`)
+      const countRes = await apiClient.get(`reviews/${shopItemId}/Amount`)
 
       reviewAvg.value[shopItemId] = avgRes.data
       reviewCount.value[shopItemId] = countRes.data
@@ -200,7 +200,7 @@ onMounted(() => {
               :item="item"
               :review-avg="reviewAvg[item.shopItemId]"
               :review-count="reviewCount[item.shopItemId]"
-              :is-logged-in="isLoggedIn"
+              :is-logged-in="false"
               @submit-review="submitReview"
           >
             <template #actions>
@@ -208,7 +208,7 @@ onMounted(() => {
             </template>
           </ShopItemCard>
         </div>
-
+        <div class = "coupon-price">
         <form @submit.prevent="applyCoupon">
           <input
               type="text"
@@ -220,14 +220,16 @@ onMounted(() => {
             Apply Coupon
           </button>
         </form>
+          <div class="total-amount">
+            Total: €{{ subtotal.toFixed(2) }}
+          </div>
+        </div>
 
         <div class="cart-footer">
           <button @click="clearCart" class="clear-cart-btn">
             Clear Cart
           </button>
-          <div class="total-amount">
-            Total: €{{ subtotal.toFixed(2) }}
-          </div>
+
           <button
               @click="buyNow"
               :disabled="buying"
@@ -262,7 +264,11 @@ onMounted(() => {
   font-size: 14px;
   font-weight: 600;
 }
-
+.coupon-price {
+  display:flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
 .buy-btn:disabled {
   background: #9ca3af;
   cursor: not-allowed;
@@ -270,11 +276,6 @@ onMounted(() => {
 
 body {
   padding-top: 80px; /* enough space for navbar */
-}
-
-.cart-container {
-  max-width: 1000px;
-  margin: 0 auto;
 }
 
 .cart-main {

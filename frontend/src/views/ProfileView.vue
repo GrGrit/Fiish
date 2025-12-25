@@ -21,8 +21,8 @@ const loadReviewStatsForOrder = async (order) => {
 
     try {
       const [avgRes, countRes] = await Promise.all([
-        apiClient.get(`reviews/Avg/${shopItemId}`),
-        apiClient.get(`reviews/Amount/${shopItemId}`)
+        apiClient.get(`reviews/${shopItemId}/Avg`),
+        apiClient.get(`reviews/${shopItemId}/Amount`)
       ])
 
       reviewAvg.value[shopItemId] = avgRes.data
@@ -129,7 +129,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="profile_container">
+  <div class="page-container">
+    <div class="page-card">
     <h1>My Profile</h1>
 
     <div v-if="profile">
@@ -196,13 +197,10 @@ onMounted(() => {
       </div>
     </div>
   </div>
+  </div>
 </template>
 
 <style scoped>
-.profile_container {
-  max-width: 900px;
-  margin: auto;
-}
 
 .order_summary {
   cursor: pointer;
@@ -215,11 +213,6 @@ onMounted(() => {
   border-radius: 6px;
 }
 
-.login-required {
-  text-align: center;
-  padding: 60px 20px;
-}
-
 table {
   width: 100%;
   border-collapse: collapse;
@@ -230,5 +223,6 @@ th, td {
   padding: 8px 12px;
   border: 1px solid #ddd;
   text-align: left;
+  vertical-align: top;
 }
 </style>

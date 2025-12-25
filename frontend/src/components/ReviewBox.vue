@@ -38,12 +38,11 @@ const submit = () => {
 </script>
 
 <template>
-  <div class="review-box">
+<div class ="review-box">
     <p v-if="showSummary" class="review-info">
       ⭐ {{ reviewAvg?.toFixed(1) || 0 }}
       ({{ reviewCount || 0 }} {{ formatReviewLabel(reviewCount || 0) }})
     </p>
-
 
     <div v-if="!isEditing">
       <p v-if="text" class="review-text">
@@ -60,24 +59,134 @@ const submit = () => {
     </div>
 
     <div v-else class="review-form">
-      <select v-model="localRating">
-        <option disabled value="">Rating</option>
-        <option v-for="n in 5" :key="n" :value="n">
-          {{ n }}
-        </option>
-      </select>
+      <div class="star-picker">
+        <span
+            v-for="n in 5"
+            :key="n"
+            class="star"
+            :class="{ active: n <= localRating }"
+            @click="localRating = n"
+        >
+          ★
+        </span>
+      </div>
 
       <textarea
           v-model="localText"
-          placeholder="Write review..."
+          placeholder="Write your review…"
+          rows="3"
       />
 
       <div class="actions">
-        <button @click="isEditing = false">Cancel</button>
-        <button :disabled="!localRating" @click="submit">
+        <button class="cancel-btn" @click="isEditing = false">
+          Cancel
+        </button>
+        <button
+            class="submit-btn"
+            :disabled="!localRating"
+            @click="submit"
+        >
           Submit
         </button>
       </div>
-    </div>
   </div>
+</div>
 </template>
+
+<style scoped>
+
+
+.review-info {
+  font-size: 13px;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.review-text {
+  font-size: 14px;
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.star-picker {
+  display: flex;
+  gap: 6px;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.star {
+  cursor: pointer;
+  color: #d1d5db;
+  transition: color 0.2s, transform 0.1s;
+}
+
+.star:hover {
+  transform: scale(1.1);
+  color: #facc15;
+}
+
+.star.active {
+  color: #facc15;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: #006994;
+  box-shadow: 0 0 0 1px #00699433;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.edit-btn {
+  background: none;
+  border: none;
+  color: #006994;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0;
+}
+
+.edit-btn:hover {
+  text-decoration: underline;
+}
+
+.cancel-btn {
+  background: none;
+  border: 1px solid #9ca3af;
+  color: #374151;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.submit-btn {
+  background: #006994;
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.submit-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+</style>

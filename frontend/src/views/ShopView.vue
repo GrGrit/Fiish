@@ -57,8 +57,8 @@ const fetchShopItems = async () => {
 const fetchReviewStats = async (items) => {
   for (const item of items) {
     try {
-      const avgRes = await apiClient.get(`reviews/Avg/${item.id}`);
-      const countRes = await apiClient.get(`reviews/Amount/${item.id}`);
+      const avgRes = await apiClient.get(`reviews/${item.id}/Avg`);
+      const countRes = await apiClient.get(`reviews/${item.id}/Amount`);
 
       reviewAvg.value[item.id] = avgRes.data;
       reviewCount.value[item.id] = countRes.data;
@@ -151,7 +151,9 @@ const filteredAndSortedItems = computed(() => shopItem.value);
 </script>
 
 <template>
-  <div class="shop-container">
+  <div class="page-container">
+    <div class="page-card">
+
     <h1 class="title">Here's my Shop!</h1>
 
     <PriceFilter @update-range="onRangeUpdate" />
@@ -196,21 +198,12 @@ const filteredAndSortedItems = computed(() => shopItem.value);
           </button>
         </template>
       </ShopItemCard>
-
       </div>
     </div>
-
-
-
+  </div>
 </template>
 
 <style scoped>
-/* Same style as ShoppingCartView */
-
-.shop-container {
-  max-width: 1000px;
-  margin: 0 auto;
-}
 
 .title {
   font-size: 28px;
@@ -223,8 +216,6 @@ const filteredAndSortedItems = computed(() => shopItem.value);
   gap: 16px;
 }
 
-
-
 .cart-btn {
   border: none;
   background: #045e07;
@@ -235,9 +226,12 @@ const filteredAndSortedItems = computed(() => shopItem.value);
   width: 100px;
 }
 
+.sort-bar {
+  margin-bottom: 10px;
+}
+
 .cart-btn:hover {
   background: #45a049;
 }
-
 
 </style>

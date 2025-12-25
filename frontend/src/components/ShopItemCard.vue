@@ -17,10 +17,7 @@ const submitReview = (payload) => {
     text: payload.text
   })
 }
-
-
 const emit = defineEmits(['submit-review'])
-
 
 </script>
 
@@ -44,8 +41,6 @@ const emit = defineEmits(['submit-review'])
           @submit="submitReview"
       />
 
-
-
     </div>
 
     <div class="item-price">
@@ -53,7 +48,6 @@ const emit = defineEmits(['submit-review'])
         €{{ item.price.toFixed(2) }}
       </span>
 
-      <!-- ACTION SLOT -->
       <slot name="actions" />
     </div>
   </div>

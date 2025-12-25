@@ -2,6 +2,7 @@ package com.example.veebilehekala.controller.review;
 
 import com.example.veebilehekala.service.ReviewService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -23,20 +25,21 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 @Tag(name = "Reviews", description = "Reviews API")
 public class ReviewController {
 
-
     private final ReviewService reviewService;
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create review", description = "Create new review")
     @ApiResponse(responseCode = "201", description = "Review created")
     public ReviewResponseDto createReview(@RequestBody ReviewDto request) {
         return reviewService.createReview(request);
     }
 
-    @PutMapping("{shopItemId}")
-    public ReviewResponseDto updateReview(@PathVariable Long shopItemId, @RequestBody ReviewDto request) {
-        // TODO;
-    }
+//    @PutMapping("{shopItemId}")
+//    public ReviewResponseDto updateReview(@PathVariable Long shopItemId, @RequestBody ReviewDto request) {
+//        // TODO;
+//        return;
+//    }
 
     @GetMapping
     @Operation(summary = "Get all reviews", description = "Get all reviews")
@@ -53,32 +56,18 @@ public class ReviewController {
         return reviewService.getReviewsByShopItem(shopItemId);
     }
 
-    @GetMapping("/Avg/{shopItemId}")
+    @GetMapping("/{shopItemId}/Avg")
     @Operation(summary = "Get average rating by shop item", description = "Calculates and returns average rating for shop item")
     @ApiResponse(responseCode = "200", description = "Average rating returned")
     public double getReviewAvgByShopItem(@PathVariable Integer shopItemId) {
-        List<ReviewResponseDto> reviews = getReviewsByShopItem(shopItemId);
-        double rating = 0;
-
-        if (reviews.isEmpty()) {
-            return 0.0;
-        }
-        for (ReviewResponseDto review : reviews) {
-            rating += review.getRating();
-        }
-
-        return rating / reviews.size();
+        return reviewService.getReviewAvgByShopItem(shopItemId);
     }
 
-    @GetMapping("/Amount/{shopItemId}")
+    @GetMapping("/{shopItemId}/Amount")
     @Operation(summary = "Get amount of reviews by shop item", description = "Returns how many reviews this shop item has.")
     @ApiResponse(responseCode = "200", description = "Review count returned")
-    public Integer getReviewAmountByShopItem(@PathVariable Integer shopItemId) {
-        List<ReviewResponseDto> reviews = getReviewsByShopItem(shopItemId);
-        if (reviews.isEmpty()) {
-            return 0;
-        }
-        return reviews.size();
+    public long getReviewAmountByShopItem(@PathVariable Integer shopItemId) {
+        return reviewService.getCountByShopItem(shopItemId);
     }
 
     @DeleteMapping("/{id}")
