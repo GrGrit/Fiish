@@ -42,7 +42,7 @@ const addCustomer = async () => {
 
 
 <template>
-  <div class="signin">
+  <div class="sign-in">
       <h2>
         Signin Form
       </h2>
@@ -59,7 +59,7 @@ const addCustomer = async () => {
 
 <style scoped>
 
-.signin {
+.sign-in {
   margin-top: 10px;
 }
 

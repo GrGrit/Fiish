@@ -81,7 +81,7 @@ const login = async () => {
 <style scoped>
 
 .login {
-  margin-top: 10px;
+  padding-top: 10px;
 }
 
 </style>

@@ -9,3 +9,9 @@
 
 <script setup>
 </script>
+
+<style scoped>
+h1 {
+  padding-top: 10px;
+}
+</style>
