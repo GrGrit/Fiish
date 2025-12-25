@@ -7,7 +7,8 @@ const props = defineProps({
   reviewAvg: Number,
   reviewCount: Number,
   showReviews: { type: Boolean, default: true },
-  isLoggedIn: { type: Boolean, default: false }
+  isLoggedIn: { type: Boolean, default: false },
+  isAdmin: { type: Boolean, default: false }
 })
 
 const submitReview = (payload) => {

@@ -2,12 +2,42 @@
 import {ref, onMounted} from 'vue';
 import apiClient from '@/services/api'
 import ShopItemCard from "@/components/ShopItemCard.vue";
+import ShopItemForm from "@/components/ShopItemForm.vue";
 const shopItems = ref([])
 const loading = ref(false)
 const error = ref(null)
 const categories = ref([])
 const reviewAvg = ref({})
 const reviewCount = ref({})
+
+const editingItemId = ref(null)
+
+const editForm = ref({
+  name: '',
+  description: '',
+  price: null,
+  categoryId: null
+})
+
+const startEdit = (item) => {
+  editingItemId.value = item.id
+  editForm.value = {
+    name: item.name,
+    description: item.description,
+    price: item.price,
+    categoryId: item.categoryId
+  }
+}
+
+const cancelEdit = () => {
+  editingItemId.value = null
+}
+
+const saveEdit = async (id) => {
+  await apiClient.put(`/admin/${id}`, editForm.value)
+  editingItemId.value = null
+  await fetchShopItems()
+}
 
 const fetchShopItems = async () => {
   loading.value = true
@@ -112,19 +142,15 @@ const addCoupon = async () => {
       <input v-model="category.name" placeholder="Name" required>
       <button type="submit">Create new category!</button>
     </form>
-    <form @submit.prevent="addShopItem">
-      <input v-model="newShopItem.name" placeholder="Name" required>
-      <input v-model="newShopItem.description" placeholder="Description">
-      <input v-model.number="newShopItem.price" type="number" step="0.01" placeholder="price">
-      <select v-model.number="newShopItem.categoryId" required >
-        <option disabled :value="null">Select category</option>
-        <option v-for="cat in categories" :key="cat.id" :value="cat.id">
-          {{ cat.name }}
-        </option>
-      </select>
-      <button type="submit">Create Shop Item</button>
-    </form>
-    <form @submit.prevent="addCoupon">
+      <ShopItemForm
+          v-model="newShopItem"
+          :categories="categories"
+          submit-text="Create Shop Item"
+          :show-cancel="false"
+          @submit="addShopItem"
+      />
+
+      <form @submit.prevent="addCoupon">
       <input type="text" v-model="coupon.code" placeholder="Enter coupon code" class="coupon-input" />
       <input type="number" v-model.number="coupon.discount" step="0.01" min="0" max="1" placeholder="Enter discount" class="discount-input" />
       <button type="submit" class="add-coupon-btn">Add Coupon</button>
@@ -137,13 +163,30 @@ const addCoupon = async () => {
           :item="item"
           :review-avg="reviewAvg[item.id]"
           :review-count="reviewCount[item.id]"
-          :show-reviews="true"
-          :is-logged-in="false"
+          :is-admin="true"
       >
         <template #actions>
-          <button @click="deleteItem(item.id)">Delete</button>
+
+          <!-- NORMAL MODE -->
+          <div v-if="editingItemId !== item.id">
+            <button @click="startEdit(item)">Edit</button>
+            <button @click="deleteItem(item.id)">Delete</button>
+          </div>
+
+          <!-- EDIT MODE -->
+          <div v-else>
+            <ShopItemForm
+                v-model="editForm"
+                :categories="categories"
+                submit-text="Save"
+                @submit="saveEdit(item.id)"
+                @cancel="cancelEdit"
+            />
+          </div>
+
         </template>
       </ShopItemCard>
+
     </div>
     <p v-else>No items found.</p>
     </div>

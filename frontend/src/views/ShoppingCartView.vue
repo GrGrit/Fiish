@@ -163,10 +163,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="cart-container">
-    <div class="cart-main">
+  <div class="page-container">
+    <div class="page-card">
 
-      <div class="cart-header">
         <h1>Shopping Cart</h1>
         <span
             v-if="isLoggedIn"
@@ -174,7 +173,7 @@ onMounted(() => {
         >
           {{ items.length }} item{{ items.length !== 1 ? 's' : '' }}
         </span>
-      </div>
+
 
       <div v-if="error" class="error-message">
         {{ error }}
@@ -245,9 +244,8 @@ onMounted(() => {
         <h2>Your Fiish shopping cart is empty</h2>
         <p>Add items to get started!</p>
       </div>
-
-    </div>
   </div>
+    </div>
 </template>
 
 
@@ -272,17 +270,6 @@ onMounted(() => {
 .buy-btn:disabled {
   background: #9ca3af;
   cursor: not-allowed;
-}
-
-body {
-  padding-top: 80px; /* enough space for navbar */
-}
-
-.cart-main {
-  background: #ffffff;
-  border-radius: 8px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .cart-header {
