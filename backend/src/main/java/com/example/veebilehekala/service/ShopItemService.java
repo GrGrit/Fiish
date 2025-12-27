@@ -52,21 +52,14 @@ public class ShopItemService {
                         sortSpec
                 )
                 .stream()
-                .map(i -> new ShopItemResponseDto(
-                        i.getId(),
-                        i.getName(),
-                        i.getDescription(),
-                        i.getPrice(),
-                        i.getCategory().getId(),
-                        i.getCategory().getName()
-                ))
+                .map(shopItemMapper::mapToDto)
                 .toList();
     }
 
 
     public void deleteShopItem(Integer id) {
         if (!shopItemRepository.existsById(id)) {
-            throw new IllegalArgumentException("Item with id " + id + " does not exist");
+            throw new EntityNotFoundException("Item with id " + id + " does not exist");
         }
         shopItemRepository.deleteById(id);
         log.info("Shop item deleted: {}", id);
@@ -74,7 +67,7 @@ public class ShopItemService {
 
     public ShopItemResponseDto createShopItem(ShopItemDto shopItemDto) {
         Category category = categoryRepository.findById(shopItemDto.getCategoryId())
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + shopItemDto.getCategoryId()));
+                .orElseThrow(() -> new EntityNotFoundException("Category not found with id: " + shopItemDto.getCategoryId()));
 
         ShopItem shopItem = new ShopItem();
         shopItem.setName(shopItemDto.getName());
@@ -85,11 +78,24 @@ public class ShopItemService {
         ShopItem savedShopItem = shopItemRepository.save(shopItem);
         log.info("Shop item created: {}", savedShopItem.getId());
 
-        return new ShopItemResponseDto(savedShopItem.getId(),
-                savedShopItem.getName(),
-                savedShopItem.getDescription(),
-                savedShopItem.getPrice(),
-                savedShopItem.getCategory().getId(),
-                savedShopItem.getCategory().getName());
+        return shopItemMapper.mapToDto(savedShopItem);
+    }
+
+    public ShopItemResponseDto updateShopItem(Integer id, ShopItemDto shopItemDto) {
+
+        ShopItem shopItem = shopItemRepository.findById(id)
+                .orElseThrow(EntityNotFoundException::new);
+        shopItem.setName(shopItemDto.getName());
+        shopItem.setDescription(shopItemDto.getDescription());
+        shopItem.setPrice(shopItemDto.getPrice());
+
+        Category category = categoryRepository.findById(shopItemDto.getCategoryId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Category with id " + shopItemDto.getCategoryId() + " not found"));
+
+        shopItem.setCategory(category);
+        ShopItem savedShopItem = shopItemRepository.save(shopItem);
+        log.info("Shop item updated: {}", savedShopItem.getId());
+        return shopItemMapper.mapToDto(savedShopItem);
     }
 }

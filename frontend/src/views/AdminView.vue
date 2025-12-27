@@ -1,16 +1,50 @@
 <script setup>
 import {ref, onMounted} from 'vue';
 import apiClient from '@/services/api'
+import ShopItemCard from "@/components/ShopItemCard.vue";
+import ShopItemForm from "@/components/ShopItemForm.vue";
 const shopItems = ref([])
 const loading = ref(false)
 const error = ref(null)
 const categories = ref([])
+const reviewAvg = ref({})
+const reviewCount = ref({})
+
+const editingItemId = ref(null)
+
+const editForm = ref({
+  name: '',
+  description: '',
+  price: null,
+  categoryId: null
+})
+
+const startEdit = (item) => {
+  editingItemId.value = item.id
+  editForm.value = {
+    name: item.name,
+    description: item.description,
+    price: item.price,
+    categoryId: item.categoryId
+  }
+}
+
+const cancelEdit = () => {
+  editingItemId.value = null
+}
+
+const saveEdit = async (id) => {
+  await apiClient.put(`/admin/${id}`, editForm.value)
+  editingItemId.value = null
+  await fetchShopItems()
+}
 
 const fetchShopItems = async () => {
   loading.value = true
   try {
     const response = await apiClient.get('/shop')
     shopItems.value = response.data
+    await fetchReviewStats(shopItems.value)
   } catch (err) {
     error.value = 'Failed to load Shop Items'
     console.error('Error:', err)
@@ -19,9 +53,25 @@ const fetchShopItems = async () => {
   }
 }
 
+const fetchReviewStats = async (items) => {
+  for (const item of items) {
+    try {
+      const avgRes = await apiClient.get(`reviews/items/${item.id}/Avg`)
+      const countRes = await apiClient.get(`reviews/items/${item.id}/Amount`)
+
+      reviewAvg.value[item.id] = avgRes.data
+      reviewCount.value[item.id] = countRes.data
+    } catch {
+      reviewAvg.value[item.id] = 0
+      reviewCount.value[item.id] = 0
+    }
+  }
+}
+
 onMounted(() => {
   fetchShopItems()
   fetchCategories()
+
 })
 
 const deleteItem = async (id) => {
@@ -48,11 +98,6 @@ const addShopItem = async () => {
 const category = ref({
   name: '',
 })
-
-const getCategoryName = (id) => {
-  const cat = categories.value.find(c => c.id === id)
-  return cat ? cat.name : 'Unknown'
-}
 
 const fetchCategories = async () => {
   try {
@@ -89,64 +134,65 @@ const addCoupon = async () => {
 
 </script>
 <template>
-  <div class="admin_shop_container">
+  <div class="page-container">
+    <div class="page-card">
     <h1>Shop management</h1>
     <p>This is where we'll manage items in our shop!</p>
     <form @submit.prevent="addCategory">
       <input v-model="category.name" placeholder="Name" required>
       <button type="submit">Create new category!</button>
     </form>
-    <form @submit.prevent="addShopItem">
-      <input v-model="newShopItem.name" placeholder="Name" required>
-      <input v-model="newShopItem.description" placeholder="Description">
-      <input v-model.number="newShopItem.price" type="number" step="0.01" placeholder="price">
-      <select v-model.number="newShopItem.categoryId" required >
-        <option disabled :value="null">Select category</option>
-        <option v-for="cat in categories" :key="cat.id" :value="cat.id">
-          {{ cat.name }}
-        </option>
-      </select>
-      <button type="submit">Create Shop Item</button>
-    </form>
-    <form @submit.prevent="addCoupon">
+      <ShopItemForm
+          v-model="newShopItem"
+          :categories="categories"
+          submit-text="Create Shop Item"
+          :show-cancel="false"
+          @submit="addShopItem"
+      />
+
+      <form @submit.prevent="addCoupon">
       <input type="text" v-model="coupon.code" placeholder="Enter coupon code" class="coupon-input" />
       <input type="number" v-model.number="coupon.discount" step="0.01" min="0" max="1" placeholder="Enter discount" class="discount-input" />
       <button type="submit" class="add-coupon-btn">Add Coupon</button>
     </form>
 
-    <table v-if="shopItems.length > 0">
-      <thead>
-      <tr>
-        <th>ID</th>
+    <div v-if="shopItems.length > 0" class="product-grid">
+      <ShopItemCard
+          v-for="item in shopItems"
+          :key="item.id"
+          :item="item"
+          :review-avg="reviewAvg[item.id]"
+          :review-count="reviewCount[item.id]"
+          :is-admin="true"
+          :shop-item-id="item.id"
+      >
+        <template #actions>
 
-        <th>Name</th>
-        <th>Description</th>
-        <th>Price (€)</th>
-        <th>Category</th>
-        <th>Actions</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr v-for="shopItem in shopItems" :key="shopItem.id">
-        <td>{{ shopItem.id }}</td>
-        <td>{{ shopItem.name }}</td>
-        <td>{{ shopItem.description }}</td>
-        <td>{{ shopItem.price }}€</td>
-        <td>{{ getCategoryName(shopItem.categoryId) }}</td>
-        <td>
-          <button @click="deleteItem(shopItem.id)">Delete item</button>
-        </td>
-      </tr>
-      </tbody>
-    </table>
+          <!-- NORMAL MODE -->
+          <div v-if="editingItemId !== item.id">
+            <button @click="startEdit(item)">Edit</button>
+            <button @click="deleteItem(item.id)">Delete</button>
+          </div>
+
+          <!-- EDIT MODE -->
+          <div v-else>
+            <ShopItemForm
+                v-model="editForm"
+                :categories="categories"
+                submit-text="Save"
+                @submit="saveEdit(item.id)"
+                @cancel="cancelEdit"
+            />
+          </div>
+
+        </template>
+      </ShopItemCard>
+
+    </div>
     <p v-else>No items found.</p>
-
-
+    </div>
   </div>
 </template>
-
-
-
 
 <style scoped>
 table {
@@ -156,6 +202,6 @@ table {
 th, td {
   padding: 8px 12px;
   border: 1px solid #ddd;
-  text-align: left;  /* This aligns header + rows evenly */
+  text-align: left;
 }
 </style>

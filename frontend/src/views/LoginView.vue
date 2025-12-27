@@ -58,7 +58,7 @@ const login = async () => {
 </script>
 
 <template>
-<div>
+<div class="login">
   <h2>Login</h2>
   <form @submit.prevent="login">
     <input v-model="customer.username" type="text" placeholder="username" required>
@@ -78,3 +78,10 @@ const login = async () => {
 </div>
 
 </template>
+<style scoped>
+
+.login {
+  padding-top: 10px;
+}
+
+</style>

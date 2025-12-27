@@ -8,7 +8,7 @@ import lombok.Data;
 public class OrderItemResponseDto {
 
     private Integer id;
-    private Integer shopItemId;      // nullable if item deleted
+    private Integer shopItemId;
     private String productName;
     private String productCategory;
     private double unitPrice;

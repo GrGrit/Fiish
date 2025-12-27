@@ -2,6 +2,8 @@
 import { ref, onMounted, computed, watch } from 'vue';
 import apiClient from '@/services/api';
 import PriceFilter from '@/components/PriceFilter.vue';
+import ShopItemCard from '@/components/ShopItemCard.vue'
+
 
 // SHOP DATA
 const shopItem = ref([]);
@@ -13,10 +15,6 @@ const selectedCategories = ref([]);
 const reviewAvg = ref({});
 const reviewCount = ref({});
 
-// 1 review, 2 reviews
-const formatReviewLabel = (count) => {
-  return count === 1 ? "review" : "reviews";
-};
 
 const priceRange = ref({ min: 0, max: 500 });
 
@@ -24,11 +22,6 @@ const priceRange = ref({ min: 0, max: 500 });
 const token = localStorage.getItem("user-token");
 const isLoggedIn = ref(!!token);
 
-// REVIEW STATE (same as ShoppingCartView)
-const reviewText = ref({});
-const reviewRating = ref({});
-const showReviewForm = ref({});
-const reviewMessage = ref(null);
 
 // Load categories
 const fetchCategories = async () => {
@@ -64,8 +57,8 @@ const fetchShopItems = async () => {
 const fetchReviewStats = async (items) => {
   for (const item of items) {
     try {
-      const avgRes = await apiClient.get(`reviews/Avg/${item.id}`);
-      const countRes = await apiClient.get(`reviews/Amount/${item.id}`);
+      const avgRes = await apiClient.get(`reviews/items/${item.id}/Avg`);
+      const countRes = await apiClient.get(`reviews/items/${item.id}/Amount`);
 
       reviewAvg.value[item.id] = avgRes.data;
       reviewCount.value[item.id] = countRes.data;
@@ -110,16 +103,10 @@ const addItemToCart = async (id) => {
   }
 };
 
-// TOGGLE REVIEW FORM
-const toggleReviewForm = (itemId) => {
-  showReviewForm.value[itemId] = !showReviewForm.value[itemId];
-  reviewMessage.value = null;
-};
 
 // SUBMIT REVIEW
-const submitReview = async (item) => {
+const submitReview = async ({item, rating, text}) => {
   try {
-    reviewMessage.value = null;
 
     const token = localStorage.getItem('user-token');
     const tokenData = JSON.parse(atob(token.split('.')[1]));
@@ -129,20 +116,16 @@ const submitReview = async (item) => {
         '/reviews',
         {
           customerName: username,
-          shopItemId: item.id, // IMPORTANT
-          rating: Number(reviewRating.value[item.id] || 0),
-          comment: reviewText.value[item.id] || ''
+          shopItemId: item.id,
+          rating,
+          comment: text
         },
         {
           headers: {
             Authorization: `Bearer ${token}`
           }
         }
-
     );
-
-    reviewMessage.value = `Review saved for "${item.name}".`;
-    showReviewForm.value[item.id] = false;
 
     alert(`Review successfully added for "${item.name}"!`);
     await fetchShopItems();
@@ -168,7 +151,9 @@ const filteredAndSortedItems = computed(() => shopItem.value);
 </script>
 
 <template>
-  <div class="shop-container">
+  <div class="page-container">
+    <div class="page-card">
+
     <h1 class="title">Here's my Shop!</h1>
 
     <PriceFilter @update-range="onRangeUpdate" />
@@ -196,81 +181,30 @@ const filteredAndSortedItems = computed(() => shopItem.value);
       </select>
     </div>
 
-    <!-- LOADING -->
-
-
     <!-- PRODUCT GRID -->
     <div v-if="filteredAndSortedItems.length > 0" class="product-grid">
-      <div v-for="item in filteredAndSortedItems" :key="item.id" class="product-card">
-
-        <div class="item-image">
-          <div class="placeholder-image">📦</div>
-        </div>
-
-        <div class="item-details">
-          <h3 class="item-name">{{ item.name }}</h3>
-          <p class="review-info">
-            ⭐ {{ reviewAvg[item.id]?.toFixed(1) || 0 }}
-            ({{ reviewCount[item.id] || 0 }} {{ formatReviewLabel(reviewCount[item.id] || 0) }})          </p>
-          <p class="item-description">{{ item.description }}</p>
-          <p class="item-stock">In Stock</p>
-
-
-
-          <!-- REVIEW SECTION -->
-          <div v-if="isLoggedIn" class="review-section">
-            <button class="review-toggle" @click="toggleReviewForm(item.id)">
-              {{ showReviewForm[item.id] ? 'Cancel review' : 'Leave a review' }}
-            </button>
-
-            <div v-if="showReviewForm[item.id]" class="review-form">
-              <label class="review-label">
-                Rating:
-                <select v-model="reviewRating[item.id]">
-                  <option disabled value="">Choose rating</option>
-                  <option v-for="n in 5" :key="n" :value="n">{{ n }}</option>
-                </select>
-              </label>
-
-              <textarea
-                  v-model="reviewText[item.id]"
-                  class="review-textarea"
-                  placeholder="Write your review..."
-              />
-
-              <button
-                  @click="submitReview(item)"
-                  :disabled="!reviewRating[item.id]"
-                  class="review-submit"
-              >
-                Submit Review
-              </button>
-            </div>
-          </div>
-
-        </div>
-
-        <div class="item-price">
-          <span class="price">€{{ item.price.toFixed(2) }}</span>
+      <ShopItemCard
+          v-for="item in filteredAndSortedItems"
+          :key="item.id"
+          :item="item"
+          :review-avg="reviewAvg[item.id]"
+          :review-count="reviewCount[item.id]"
+          :is-logged-in="isLoggedIn"
+          :shopItemId="item.id"
+          @submit-review="submitReview"
+      >
+        <template #actions>
           <button @click="addItemToCart(item.id)" class="cart-btn">
             Add to Cart
           </button>
-        </div>
-
+        </template>
+      </ShopItemCard>
       </div>
     </div>
-
-    <p v-else>No products found.</p>
   </div>
 </template>
 
 <style scoped>
-/* Same style as ShoppingCartView */
-
-.shop-container {
-  max-width: 1000px;
-  margin: 0 auto;
-}
 
 .title {
   font-size: 28px;
@@ -283,55 +217,6 @@ const filteredAndSortedItems = computed(() => shopItem.value);
   gap: 16px;
 }
 
-.product-card {
-  display: grid;
-  grid-template-columns: 120px 1fr auto;
-  gap: 20px;
-  padding: 20px;
-  border: 1px solid #006994;
-  border-radius: 8px;
-  transition: box-shadow 0.2s;
-}
-
-.product-card:hover {
-  box-shadow: 8px 8px #d1d1d1;
-}
-
-.item-image {
-  width: 120px;
-  height: 120px;
-  background: #006994;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.placeholder-image {
-  font-size: 48px;
-}
-
-.item-details {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.item-name {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.item-description {
-  font-size: 14px;
-}
-
-.item-stock {
-  color: #007600;
-  font-size: 12px;
-  font-weight: 600;
-}
-
 .cart-btn {
   border: none;
   background: #045e07;
@@ -342,52 +227,12 @@ const filteredAndSortedItems = computed(() => shopItem.value);
   width: 100px;
 }
 
+.sort-bar {
+  margin-bottom: 10px;
+}
+
 .cart-btn:hover {
   background: #45a049;
 }
 
-.item-price {
-  display: flex;
-  align-items: end;
-  flex-direction: column;
-  padding-top: 4px;
-}
-
-.price {
-  font-size: 18px;
-  font-weight: 700;
-  color: #111827;
-}
-
-/* REVIEW SECTION (copied from cart page) */
-.review-section {
-  margin-top: 8px;
-}
-
-.review-toggle {
-  border: none;
-  background: none;
-  color: #0066c0;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.review-toggle:hover {
-  color: #c45500;
-  text-decoration: underline;
-}
-
-.review-form {
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.review-textarea {
-  width: 100%;
-  min-height: 60px;
-  padding: 6px;
-  font-size: 13px;
-}
 </style>

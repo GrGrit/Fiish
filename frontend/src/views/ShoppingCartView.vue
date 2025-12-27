@@ -1,6 +1,7 @@
 <script setup>
 import {ref, onMounted, computed} from 'vue'
 import apiClient from '@/services/api'
+import ShopItemCard from "@/components/ShopItemCard.vue";
 
 const items = ref([])
 const loading = ref(false)
@@ -12,16 +13,6 @@ const buying = ref(false)
 
 const couponCode = ref('')
 
-// 1 review, 2 reviews
-const formatReviewLabel = (count) => {
-  return count === 1 ? "review" : "reviews";
-};
-
-// NEW: state for reviews
-const reviewText = ref({})      // { [itemId]: 'text' }
-const reviewRating = ref({})    // { [itemId]: 1-5 }
-const showReviewForm = ref({})  // { [itemId]: true/false }
-const reviewMessage = ref(null)
 
 const fetchItems = async () => {
   const token = localStorage.getItem('user-token')
@@ -75,14 +66,8 @@ const subtotal = computed(() => {
   return items.value.reduce((sum, item) => sum + (item.price || 0), 0)
 })
 
-const toggleReviewForm = (itemId) => {
-  showReviewForm.value[itemId] = !showReviewForm.value[itemId]
-  reviewMessage.value = null
-}
-
-const submitReview = async (item) => {
+const submitReview = async ({item, rating, text }) => {
   try {
-    reviewMessage.value = null
     const token = localStorage.getItem('user-token')
     const tokenData = JSON.parse(atob(token.split('.')[1]))
     const username = tokenData.sub
@@ -92,8 +77,8 @@ const submitReview = async (item) => {
         {
           customerName: username,
           shopItemId: item.shopItemId,
-          rating: Number(reviewRating.value[item.id] || 0),
-          comment: reviewText.value[item.id] || ''
+          rating: rating,
+          comment: text
         },
         {
           headers: {
@@ -102,9 +87,6 @@ const submitReview = async (item) => {
         }
 
     )
-
-    reviewMessage.value = `Review saved for "${item.name}".`
-    showReviewForm.value[item.id] = false
 
     alert(`Review successfully added for "${item.name}"!`)
     await fetchReviewStats([item]);
@@ -119,11 +101,13 @@ const submitReview = async (item) => {
 const fetchReviewStats = async (items) => {
   for (const item of items) {
     try {
-      const avgRes = await apiClient.get(`reviews/Avg/${item.id}`);
-      const countRes = await apiClient.get(`reviews/Amount/${item.id}`);
+      const shopItemId = item.shopItemId
 
-      reviewAvg.value[item.id] = avgRes.data;
-      reviewCount.value[item.id] = countRes.data;
+      const avgRes = await apiClient.get(`reviews/items/${shopItemId}/Avg`)
+      const countRes = await apiClient.get(`reviews/items/${shopItemId}/Amount`)
+
+      reviewAvg.value[shopItemId] = avgRes.data
+      reviewCount.value[shopItemId] = countRes.data
 
     } catch (err) {
       console.error("Failed to load review stats for", item.id, err);
@@ -179,82 +163,76 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="cart-container">
-    <div class="cart-main">
-      <div class="cart-header">
-        <h1>Shopping Cart</h1>
-        <span v-if="isLoggedIn" class="item-count">{{ items.length }} item{{ items.length !== 1 ? 's' : '' }}</span>
-      </div>
+  <div class="page-container">
+    <div class="page-card">
 
-      <div v-if="error" class="error-message">{{ error }}</div>
+        <h1>Shopping Cart</h1>
+        <span
+            v-if="isLoggedIn"
+            class="item-count"
+        >
+          {{ items.length }} item{{ items.length !== 1 ? 's' : '' }}
+        </span>
+
+
+      <div v-if="error" class="error-message">
+        {{ error }}
+      </div>
 
       <div v-if="!isLoggedIn" class="login-required">
         <h2>Ostukorvi kasutamiseks logige sisse</h2>
-        <router-link to="/login" class="login-btn">Logi sisse</router-link>
+        <router-link to="/login" class="login-btn">
+          Logi sisse
+        </router-link>
       </div>
 
       <div v-else-if="loading" class="loading">
         <h1>Loading your cart</h1>
       </div>
 
-      <div v-else-if="items.length > 0" class="cart-items">
-        <div v-for="item in items" :key="item.id" class="cart-item">
-          <div class="item-image">
-            <div class="placeholder-image">📦</div>
-          </div>
+      <div v-else-if="items.length > 0">
 
-          <div class="item-details">
-            <h3 class="item-name">{{ item.name }}</h3>
-            <p class="review-info">
-              ⭐ {{ reviewAvg[item.id]?.toFixed(1) || 0 }}
-              ({{ reviewCount[item.id] || 0 }} {{ formatReviewLabel(reviewCount[item.id] || 0) }})            </p>
-            <p class="item-description">{{ item.description }}</p>
-            <p class="item-stock">In Stock</p>
-            <button @click="removeItem(item.id)" class="remove-btn">Remove</button>
-            <div class="review-section">
-              <button class="review-toggle" @click="toggleReviewForm(item.id)">
-                {{ showReviewForm[item.id] ? 'Cancel review' : 'Leave a review' }}
-              </button>
-
-              <div v-if="showReviewForm[item.id]" class="review-form">
-                <label class="review-label">
-                  Rating:
-                  <select v-model="reviewRating[item.id]">
-                    <option disabled value="">Choose rating</option>
-                    <option v-for="n in 5" :key="n" :value="n">{{ n }}</option>
-                  </select>
-                </label>
-
-                <textarea
-                    v-model="reviewText[item.id]"
-                    class="review-textarea"
-                    placeholder="Write your review..."
-                />
-
-                <button
-                    @click="submitReview(item)"
-                    :disabled="!reviewRating[item.id] || reviewRating[item.id] === 0"
-                >
-                  Submit Review
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="item-price">
-            <span class="price">€{{ item.price?.toFixed(2) }}</span>
+        <div class="cart-items">
+          <ShopItemCard
+              v-for="item in items"
+              :key="item.id"
+              :item="item"
+              :review-avg="reviewAvg[item.shopItemId]"
+              :review-count="reviewCount[item.shopItemId]"
+              :is-logged-in="false"
+              :shop-item-id="item.shopItemId"
+              @submit-review="submitReview"
+          >
+            <template #actions>
+              <button @click="removeItem(item.id)" class="remove-btn">Remove from cart</button>
+            </template>
+          </ShopItemCard>
+        </div>
+        <div class = "coupon-price">
+        <form @submit.prevent="applyCoupon">
+          <input
+              type="text"
+              v-model="couponCode"
+              placeholder="Enter coupon code"
+              class="coupon-input"
+          />
+          <button type="submit" class="apply-coupon-btn">
+            Apply Coupon
+          </button>
+        </form>
+          <div class="total-amount">
+            Total: €{{ subtotal.toFixed(2) }}
           </div>
         </div>
-        <form @submit.prevent="applyCoupon">
-          <input type="text" v-model="couponCode" placeholder="Enter coupon code" class="coupon-input" />
-          <button type="submit" class="apply-coupon-btn">Apply Coupon</button>
-        </form>
+
         <div class="cart-footer">
-          <button @click="clearCart" class="clear-cart-btn">Clear Cart</button>
-          <div class="total-amount">Total: €{{ subtotal.toFixed(2) }}</div>
+          <button @click="clearCart" class="clear-cart-btn">
+            Clear Cart
+          </button>
+
           <button
               @click="buyNow"
-              :disabled="buying || items.length === 0"
+              :disabled="buying"
               class="buy-btn"
           >
             {{ buying ? 'Placing order...' : 'Order now' }}
@@ -267,23 +245,11 @@ onMounted(() => {
         <h2>Your Fiish shopping cart is empty</h2>
         <p>Add items to get started!</p>
       </div>
-    </div>
   </div>
+    </div>
 </template>
 
 <style scoped>
-.review-section {
-  margin-top: 8px;
-}
-
-.review-toggle {
-  border: none;
-  background: none;
-  color: #0066c0;
-  font-size: 13px;
-  cursor: pointer;
-  padding: 0;
-}
 
 .buy-btn {
   background: #006994;
@@ -295,58 +261,14 @@ onMounted(() => {
   font-size: 14px;
   font-weight: 600;
 }
-
+.coupon-price {
+  display:flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
 .buy-btn:disabled {
   background: #9ca3af;
   cursor: not-allowed;
-}
-
-.review-toggle:hover {
-  color: #c45500;
-  text-decoration: underline;
-}
-
-.review-form {
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.review-label {
-  font-size: 13px;
-}
-
-body {
-  padding-top: 80px; /* enough space for navbar */
-}
-
-.review-textarea {
-  width: 100%;
-  min-height: 60px;
-  padding: 6px;
-  font-size: 13px;
-}
-
-.cart-container {
-  max-width: 1000px;
-  margin: 0 auto;
-}
-
-.cart-main {
-  background: #ffffff;
-  border-radius: 8px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.cart-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #006994;
 }
 
 .cart-header h1 {
@@ -366,61 +288,6 @@ body {
   gap: 16px;
 }
 
-.cart-item {
-  display: grid;
-  grid-template-columns: 120px 1fr auto;
-  gap: 20px;
-  padding: 20px;
-  border: 1px solid #006994;
-  border-radius: 8px;
-  transition: box-shadow 0.2s;
-}
-
-.cart-item:hover {
-  box-shadow: 8px 8px #d1d1d1;
-}
-
-.item-image {
-  width: 120px;
-  height: 120px;
-  background: #006994;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.placeholder-image {
-  font-size: 48px;
-}
-
-.item-details {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.item-name {
-  font-size: 18px;
-  font-weight: 500;
-  color: #000000;
-  margin: 0;
-}
-
-.item-description {
-  color: #000000;
-  font-size: 14px;
-  line-height: 1.5;
-  margin: 0;
-}
-
-.item-stock {
-  color: #007600;
-  font-size: 12px;
-  font-weight: 600;
-  margin: 0;
-}
-
 .remove-btn {
   border: none;
   background: none;
@@ -437,17 +304,6 @@ body {
   text-decoration: underline;
 }
 
-.item-price {
-  display: flex;
-  align-items: start;
-  padding-top: 4px;
-}
-
-.price {
-  font-size: 18px;
-  font-weight: 700;
-  color: #111827;
-}
 
 .total-amount {
   font-size: 18px;
