@@ -12,5 +12,5 @@ public class ShopItemResponseDto {
     private float price;
     private Integer categoryId;
     private String categoryName;
-
+    private String productUrl;
 }

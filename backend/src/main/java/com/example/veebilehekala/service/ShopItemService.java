@@ -1,11 +1,5 @@
 package com.example.veebilehekala.service;
 
-import java.util.List;
-import com.example.veebilehekala.repository.ShopItemSpecifications;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-
 import com.example.veebilehekala.controller.shopitem.ShopItemDto;
 import com.example.veebilehekala.controller.shopitem.ShopItemResponseDto;
 import com.example.veebilehekala.entity.Category;
@@ -13,9 +7,14 @@ import com.example.veebilehekala.entity.ShopItem;
 import com.example.veebilehekala.mapper.ShopItemMapper;
 import com.example.veebilehekala.repository.CategoryRepository;
 import com.example.veebilehekala.repository.ShopItemRepository;
-
+import com.example.veebilehekala.repository.ShopItemSpecifications;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -74,6 +73,7 @@ public class ShopItemService {
         shopItem.setDescription(shopItemDto.getDescription());
         shopItem.setPrice(shopItemDto.getPrice());
         shopItem.setCategory(category);
+        shopItem.setProductUrl(shopItemDto.getProductUrl());
 
         ShopItem savedShopItem = shopItemRepository.save(shopItem);
         log.info("Shop item created: {}", savedShopItem.getId());
@@ -88,6 +88,7 @@ public class ShopItemService {
         shopItem.setName(shopItemDto.getName());
         shopItem.setDescription(shopItemDto.getDescription());
         shopItem.setPrice(shopItemDto.getPrice());
+        shopItem.setProductUrl(shopItemDto.getProductUrl());
 
         Category category = categoryRepository.findById(shopItemDto.getCategoryId())
                 .orElseThrow(() -> new EntityNotFoundException(
