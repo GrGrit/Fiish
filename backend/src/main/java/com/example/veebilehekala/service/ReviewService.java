@@ -88,6 +88,14 @@ public class ReviewService {
         log.info("Review deleted: {}", id);
     }
 
+    public List<ReviewResponseDto> getReviewsByCustomerName(String username) {
+        return reviewRepository
+                .findByCustomer_NameIgnoreCase(username)
+                .stream()
+                .map(reviewMapper::mapToDTO)
+                .toList();
+    }
+
     public ReviewResponseDto getUserReview(String username, Integer shopItemId) {
         return reviewRepository
                 .findByCustomerNameAndShopItemId(username, shopItemId)

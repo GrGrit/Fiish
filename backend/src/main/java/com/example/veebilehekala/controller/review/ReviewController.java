@@ -3,6 +3,7 @@ package com.example.veebilehekala.controller.review;
 import com.example.veebilehekala.service.ReviewService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -48,7 +49,18 @@ public class ReviewController {
         return reviewService.getAllReviews();
     }
 
-    @GetMapping("/{shopItemId}")
+    @GetMapping("/me")
+    @Operation(
+            summary = "Get my reviews",
+            description = "Returns all reviews written by the authenticated user"
+    )
+    @ApiResponse(responseCode = "200", description = "Found and return reviews")
+    public List<ReviewResponseDto> getMyReviews(Authentication authentication) {
+        String username = authentication.getName();
+        return reviewService.getReviewsByCustomerName(username);
+    }
+
+    @GetMapping("/items/{shopItemId}")
     @Operation( summary = "Get all reviews for a shop item",
             description = "Returns a list of all reviews written for the specified shop item.")
     @ApiResponse(responseCode = "200", description = "Found and return reviews")
@@ -56,14 +68,14 @@ public class ReviewController {
         return reviewService.getReviewsByShopItem(shopItemId);
     }
 
-    @GetMapping("/{shopItemId}/Avg")
+    @GetMapping("/items/{shopItemId}/Avg")
     @Operation(summary = "Get average rating by shop item", description = "Calculates and returns average rating for shop item")
     @ApiResponse(responseCode = "200", description = "Average rating returned")
     public double getReviewAvgByShopItem(@PathVariable Integer shopItemId) {
         return reviewService.getReviewAvgByShopItem(shopItemId);
     }
 
-    @GetMapping("/{shopItemId}/Amount")
+    @GetMapping("/items/{shopItemId}/Amount")
     @Operation(summary = "Get amount of reviews by shop item", description = "Returns how many reviews this shop item has.")
     @ApiResponse(responseCode = "200", description = "Review count returned")
     public long getReviewAmountByShopItem(@PathVariable Integer shopItemId) {

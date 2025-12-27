@@ -57,8 +57,8 @@ const fetchShopItems = async () => {
 const fetchReviewStats = async (items) => {
   for (const item of items) {
     try {
-      const avgRes = await apiClient.get(`reviews/${item.id}/Avg`);
-      const countRes = await apiClient.get(`reviews/${item.id}/Amount`);
+      const avgRes = await apiClient.get(`reviews/items/${item.id}/Avg`);
+      const countRes = await apiClient.get(`reviews/items/${item.id}/Amount`);
 
       reviewAvg.value[item.id] = avgRes.data;
       reviewCount.value[item.id] = countRes.data;

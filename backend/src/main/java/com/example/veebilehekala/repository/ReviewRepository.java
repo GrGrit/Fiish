@@ -20,4 +20,6 @@ public interface ReviewRepository extends JpaRepository<Review, Integer> {
 """)
     double findAverageRatingByShopItemId(@Param("shopItemId") Integer shopItemId);
     long countByShopItemId(Integer shopItemId);
+    List<Review> findByCustomer_NameIgnoreCase(String name);
+
 }
