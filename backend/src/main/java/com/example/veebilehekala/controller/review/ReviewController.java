@@ -82,6 +82,25 @@ public class ReviewController {
         return reviewService.getCountByShopItem(shopItemId);
     }
 
+    @PutMapping("/{id}")
+    @Operation(summary = "Update review", description = "Update an existing review")
+    @ApiResponse(responseCode = "200", description = "Review updated")
+    public ReviewResponseDto updateReview(
+            @PathVariable Integer id,
+            @RequestBody ReviewDto request,
+            Authentication authentication
+    ) {
+        return reviewService.updateReview(id, request, authentication.getName());
+    }
+
+    @GetMapping("/me/{shopItemId}")
+    public ReviewResponseDto getMyReviewForItem(
+            @PathVariable Integer shopItemId,
+            Authentication authentication
+    ) {
+        return reviewService.getUserReview(authentication.getName(), shopItemId);
+    }
+
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete review", description = "Delete review")
     @ApiResponse(responseCode = "204", description = "Review deleted")

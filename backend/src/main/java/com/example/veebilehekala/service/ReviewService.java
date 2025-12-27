@@ -3,6 +3,7 @@ package com.example.veebilehekala.service;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 
 import com.example.veebilehekala.controller.review.ReviewDto;
@@ -102,5 +103,25 @@ public class ReviewService {
                 .map(reviewMapper::mapToDTO)
                 .orElse(null);
     }
+
+    public ReviewResponseDto updateReview(
+            Integer reviewId,
+            ReviewDto request,
+            String username
+    ) {
+        Review review = reviewRepository.findById(reviewId)
+                .orElseThrow(() -> new EntityNotFoundException("Review not found"));
+
+        if (!review.getCustomer().getName().equalsIgnoreCase(username)) {
+            throw new ApplicationException("You cannot edit this review", 403);
+        }
+
+        review.setRating(request.getRating());
+        review.setComment(request.getComment());
+
+        reviewRepository.save(review);
+        return reviewMapper.mapToDTO(review);
+    }
+
 
 }
