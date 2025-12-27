@@ -7,7 +7,8 @@ const props = defineProps({
   reviewAvg: Number,
   reviewCount: Number,
   showSummary: { type: Boolean, default: true },
-  canReview: { type: Boolean, default: false }
+  canReview: { type: Boolean, default: false },
+  shopItemId: { type: Number, required: true } // for review popup
 })
 
 const formatReviewLabel = (count) => {
@@ -19,6 +20,9 @@ const emit = defineEmits(['submit'])
 const isEditing = ref(false)
 const localRating = ref(props.rating ?? null)
 const localText = ref(props.text ?? '')
+const showPopup = ref(false)
+const reviews = ref([])
+const loadingReviews = ref(false)
 
 watch(
     () => [props.rating, props.text],
@@ -27,6 +31,20 @@ watch(
       localText.value = props.text ?? ''
     }
 )
+
+const openReviewsPopup = async () => {
+  showPopup.value = true
+  loadingReviews.value = true
+
+  try {
+    const res = await fetch(`/api/reviews/${props.shopItemId}`)
+    reviews.value = await res.json()
+  } catch (e) {
+    console.error('Failed to load reviews', e)
+  } finally {
+    loadingReviews.value = false
+  }
+}
 
 const submit = () => {
   emit('submit', {
@@ -39,7 +57,10 @@ const submit = () => {
 
 <template>
 <div class ="review-box">
-    <p v-if="showSummary" class="review-info">
+  <p
+      v-if="showSummary"
+      class="review-info clickable"
+      @click="openReviewsPopup">
       ⭐ {{ reviewAvg?.toFixed(1) || 0 }}
       ({{ reviewCount || 0 }} {{ formatReviewLabel(reviewCount || 0) }})
     </p>
@@ -90,10 +111,82 @@ const submit = () => {
         </button>
       </div>
   </div>
+  <div v-if="showPopup" class="modal-overlay" @click.self="showPopup = false">
+    <div class="modal">
+      <h3>All Reviews</h3>
+
+      <p v-if="loadingReviews">Loading…</p>
+
+      <div v-else-if="!reviews.length">
+        No reviews yet.
+      </div>
+
+      <div v-else class="reviews-list">
+        <div v-for="r in reviews" :key="r.id" class="review-item">
+          <div class="stars">
+            ⭐ {{ r.rating }}
+          </div>
+          <p>{{ r.comment }}</p>
+        </div>
+      </div>
+
+      <button class="close-btn" @click="showPopup = false">
+        Close
+      </button>
+    </div>
+  </div>
 </div>
 </template>
 
 <style scoped>
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover {
+  text-decoration: underline;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: white;
+  border-radius: 10px;
+  width: 400px;
+  max-height: 70vh;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-item {
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 8px;
+}
+
+.close-btn {
+  margin-top: 12px;
+  background: #006994;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
 
 
 .review-info {

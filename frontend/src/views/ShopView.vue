@@ -190,6 +190,7 @@ const filteredAndSortedItems = computed(() => shopItem.value);
           :review-avg="reviewAvg[item.id]"
           :review-count="reviewCount[item.id]"
           :is-logged-in="isLoggedIn"
+          :shopItemId="item.id"
           @submit-review="submitReview"
       >
         <template #actions>

@@ -8,7 +8,8 @@ const props = defineProps({
   reviewCount: Number,
   showReviews: { type: Boolean, default: true },
   isLoggedIn: { type: Boolean, default: false },
-  isAdmin: { type: Boolean, default: false }
+  isAdmin: { type: Boolean, default: false },
+  shopItemId: { type: Number, required: true } // for review popup
 })
 
 const submitReview = (payload) => {
@@ -39,6 +40,7 @@ const emit = defineEmits(['submit-review'])
           :review-count="reviewCount"
           :show-summary="showReviews"
           :can-review="isLoggedIn"
+          :shop-item-id="shopItemId"
           @submit="submitReview"
       />
 

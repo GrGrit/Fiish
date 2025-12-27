@@ -164,6 +164,7 @@ const addCoupon = async () => {
           :review-avg="reviewAvg[item.id]"
           :review-count="reviewCount[item.id]"
           :is-admin="true"
+          :shop-item-id="item.id"
       >
         <template #actions>
 

@@ -180,6 +180,7 @@ onMounted(() => {
                   :review-count="reviewCount[item.shopItemId]"
                   :show-summary="true"
                   :can-review="true"
+                  :shop-item-id="item.shopItemId"
                   @submit="payload => submitReview(payload, item)"
               /></td>
             <td>{{ item.productCategory }}</td>

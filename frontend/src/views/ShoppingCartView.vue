@@ -200,6 +200,7 @@ onMounted(() => {
               :review-avg="reviewAvg[item.shopItemId]"
               :review-count="reviewCount[item.shopItemId]"
               :is-logged-in="false"
+              :shop-item-id="item.shopItemId"
               @submit-review="submitReview"
           >
             <template #actions>
@@ -248,9 +249,7 @@ onMounted(() => {
     </div>
 </template>
 
-
 <style scoped>
-
 
 .buy-btn {
   background: #006994;
@@ -270,15 +269,6 @@ onMounted(() => {
 .buy-btn:disabled {
   background: #9ca3af;
   cursor: not-allowed;
-}
-
-.cart-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #006994;
 }
 
 .cart-header h1 {
