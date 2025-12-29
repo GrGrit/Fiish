@@ -27,13 +27,13 @@ public class ShopItemService {
     private final ShopItemRepository shopItemRepository;
     private final CategoryRepository categoryRepository;
 
-    @Value("name")
+    @Value("${cloudinary.cloud-name}")
     private String cloudName;
 
-    @Value("key")
+    @Value("${cloudinary.api-key}")
     private String apiKey;
 
-    @Value("secret")
+    @Value("${cloudinary.api-secret}")
     private String apiSecret;
 
     public ShopItemResponseDto getShopItemById(Integer id) {
