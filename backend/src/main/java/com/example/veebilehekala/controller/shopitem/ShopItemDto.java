@@ -24,6 +24,5 @@ public class ShopItemDto {
     @NotNull(message = "Category is required")
     private Integer categoryId;
     @Schema(description = "Shop item product url", example = "https://example.com/product")
-    @NotNull(message = "Picture is needed.")
     private String productUrl;
 }

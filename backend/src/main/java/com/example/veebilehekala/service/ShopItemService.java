@@ -11,10 +11,13 @@ import com.example.veebilehekala.repository.ShopItemSpecifications;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.digest.DigestUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +26,15 @@ public class ShopItemService {
     private final ShopItemMapper shopItemMapper;
     private final ShopItemRepository shopItemRepository;
     private final CategoryRepository categoryRepository;
+
+    @Value("name")
+    private String cloudName;
+
+    @Value("key")
+    private String apiKey;
+
+    @Value("secret")
+    private String apiSecret;
 
     public ShopItemResponseDto getShopItemById(Integer id) {
         ShopItem shopItem = shopItemRepository.findById(id)
@@ -88,7 +100,6 @@ public class ShopItemService {
         shopItem.setName(shopItemDto.getName());
         shopItem.setDescription(shopItemDto.getDescription());
         shopItem.setPrice(shopItemDto.getPrice());
-        shopItem.setProductUrl(shopItemDto.getProductUrl());
 
         Category category = categoryRepository.findById(shopItemDto.getCategoryId())
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -98,5 +109,19 @@ public class ShopItemService {
         ShopItem savedShopItem = shopItemRepository.save(shopItem);
         log.info("Shop item updated: {}", savedShopItem.getId());
         return shopItemMapper.mapToDto(savedShopItem);
+    }
+
+    public Map<String, Object> signImageUpload() {
+        long timestamp = System.currentTimeMillis() / 1000;
+
+        String toSign = "timestamp=" + timestamp;
+        String signature = DigestUtils.sha1Hex(toSign + apiSecret);
+
+        return Map.of(
+                "cloudName", cloudName,
+                "apiKey", apiKey,
+                "timestamp", timestamp,
+                "signature", signature
+        );
     }
 }

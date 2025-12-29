@@ -3,13 +3,14 @@ import {ref, onMounted} from 'vue';
 import apiClient from '@/services/api'
 import ShopItemCard from "@/components/ShopItemCard.vue";
 import ShopItemForm from "@/components/ShopItemForm.vue";
+import axios from "axios";
 const shopItems = ref([])
 const loading = ref(false)
 const error = ref(null)
 const categories = ref([])
 const reviewAvg = ref({})
 const reviewCount = ref({})
-
+const selectedImage = ref(null)
 const editingItemId = ref(null)
 
 const editForm = ref({
@@ -84,15 +85,41 @@ const newShopItem = ref({
   name: '',
   description: '',
   price: null,
-  categoryId: null
+  categoryId: null,
+  productUrl: ''
 })
 
 const addShopItem = async () => {
-  const response = await apiClient.post('/admin', newShopItem.value)
-  shopItems.value.push(response.data)  // Add to list
-  // Reset form
-  Object.assign(newShopItem.value, { name: '', description: '', price: null, categoryId: null })
-  alert('Shop item added successfully!');
+  try {
+    const signRes = await apiClient.post('/admin/image/sign')
+    const { cloudName, apiKey, timestamp, signature } = signRes.data
+    const formData = new FormData()
+    formData.append('file', selectedImage.value)
+    formData.append('timestamp', timestamp)
+    formData.append('api_key', apiKey)
+    formData.append('signature', signature)
+
+    const cloudinaryRes = await axios.post(
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+        formData
+    )
+      newShopItem.value.productUrl = cloudinaryRes.data.secure_url
+
+    const response = await apiClient.post('/admin', newShopItem.value)
+    shopItems.value.push(response.data)  // Add to list
+    // Reset form
+    Object.assign(newShopItem.value, {name: '', description: '', price: null, categoryId: null, productUrl: ''})
+    alert('Shop item added successfully!');
+  } catch (e) {
+    alert('Something went veeery wrong!')
+  }
+}
+
+function onImageSelected(file) {
+  console.log('Parent received file:', file)
+  console.log('selectedImage before:', selectedImage)
+  selectedImage.value = file
+  console.log('selectedImage after:', selectedImage.value)
 }
 
 const category = ref({
@@ -147,6 +174,7 @@ const addCoupon = async () => {
           :categories="categories"
           submit-text="Create Shop Item"
           :show-cancel="false"
+          @image-selected="onImageSelected"
           @submit="addShopItem"
       />
 
@@ -180,6 +208,7 @@ const addCoupon = async () => {
                 v-model="editForm"
                 :categories="categories"
                 submit-text="Save"
+                :showImageInput="false"
                 @submit="saveEdit(item.id)"
                 @cancel="cancelEdit"
             />

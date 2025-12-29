@@ -26,7 +26,15 @@ const emit = defineEmits(['submit-review'])
 <template>
   <div class="product-card">
     <div class="item-image">
-      <div class="placeholder-image">📦</div>
+      <img
+          v-if="item.productUrl"
+          :src="item.productUrl"
+          :alt="item.name || 'Product image'"
+          loading="lazy"
+          @error="onImageError"
+          class="product-image"
+      />
+      <div v-else class="placeholder-image">📦</div>
     </div>
 
     <div class="item-details">
@@ -66,6 +74,24 @@ const emit = defineEmits(['submit-review'])
   border: 1px solid #006994;
   border-radius: 8px;
   transition: box-shadow 0.2s;
+}
+
+.item-image {
+  width: 160px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.product-image {
+  width: 90%;
+  height: 90%;
+  object-fit: cover;
+  display: block;
 }
 
 .product-card:hover {

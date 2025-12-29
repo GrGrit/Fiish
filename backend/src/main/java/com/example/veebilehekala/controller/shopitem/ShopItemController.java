@@ -1,7 +1,11 @@
 package com.example.veebilehekala.controller.shopitem;
 
 import java.util.List;
+import java.util.Map;
+import com.cloudinary.*;
+import org.apache.commons.codec.digest.DigestUtils;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -72,4 +76,8 @@ public class ShopItemController {
         return shopItemService.updateShopItem(id, shopItemDto);
     }
 
+    @PostMapping("admin/image/sign")
+    public Map<String, Object> signImageUpload() {
+        return shopItemService.signImageUpload();
+    }
 }
