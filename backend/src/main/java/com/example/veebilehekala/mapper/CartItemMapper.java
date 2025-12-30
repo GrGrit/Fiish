@@ -12,5 +12,6 @@ public interface CartItemMapper {
     @Mapping(target = "name", source = "shopItem.name")
     @Mapping(target = "description", source = "shopItem.description")
     @Mapping(target = "price", source = "shopItem.price")
+    @Mapping(target = "productUrl", source = "shopItem.productUrl")
     CartItemResponseDto toResponseDto(CartItem item);
 }

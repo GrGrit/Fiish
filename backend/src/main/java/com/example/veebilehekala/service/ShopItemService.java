@@ -1,11 +1,5 @@
 package com.example.veebilehekala.service;
 
-import java.util.List;
-import com.example.veebilehekala.repository.ShopItemSpecifications;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-
 import com.example.veebilehekala.controller.shopitem.ShopItemDto;
 import com.example.veebilehekala.controller.shopitem.ShopItemResponseDto;
 import com.example.veebilehekala.entity.Category;
@@ -13,9 +7,17 @@ import com.example.veebilehekala.entity.ShopItem;
 import com.example.veebilehekala.mapper.ShopItemMapper;
 import com.example.veebilehekala.repository.CategoryRepository;
 import com.example.veebilehekala.repository.ShopItemRepository;
-
+import com.example.veebilehekala.repository.ShopItemSpecifications;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.digest.DigestUtils;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +26,15 @@ public class ShopItemService {
     private final ShopItemMapper shopItemMapper;
     private final ShopItemRepository shopItemRepository;
     private final CategoryRepository categoryRepository;
+
+    @Value("${cloudinary.cloud-name}")
+    private String cloudName;
+
+    @Value("${cloudinary.api-key}")
+    private String apiKey;
+
+    @Value("${cloudinary.api-secret}")
+    private String apiSecret;
 
     public ShopItemResponseDto getShopItemById(Integer id) {
         ShopItem shopItem = shopItemRepository.findById(id)
@@ -74,6 +85,7 @@ public class ShopItemService {
         shopItem.setDescription(shopItemDto.getDescription());
         shopItem.setPrice(shopItemDto.getPrice());
         shopItem.setCategory(category);
+        shopItem.setProductUrl(shopItemDto.getProductUrl());
 
         ShopItem savedShopItem = shopItemRepository.save(shopItem);
         log.info("Shop item created: {}", savedShopItem.getId());
@@ -97,5 +109,19 @@ public class ShopItemService {
         ShopItem savedShopItem = shopItemRepository.save(shopItem);
         log.info("Shop item updated: {}", savedShopItem.getId());
         return shopItemMapper.mapToDto(savedShopItem);
+    }
+
+    public Map<String, Object> signImageUpload() {
+        long timestamp = System.currentTimeMillis() / 1000;
+
+        String toSign = "timestamp=" + timestamp;
+        String signature = DigestUtils.sha1Hex(toSign + apiSecret);
+
+        return Map.of(
+                "cloudName", cloudName,
+                "apiKey", apiKey,
+                "timestamp", timestamp,
+                "signature", signature
+        );
     }
 }

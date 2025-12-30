@@ -23,5 +23,6 @@ public class ShopItemDto {
     @Schema(description = "Shop item category id", example = "1")
     @NotNull(message = "Category is required")
     private Integer categoryId;
-
+    @Schema(description = "Shop item product url", example = "https://example.com/product")
+    private String productUrl;
 }

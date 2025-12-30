@@ -16,4 +16,5 @@ public class CartItemResponseDto {
     private Float price;
     private Integer quantity;
     private Float totalPrice;
+    private String productUrl;
 }

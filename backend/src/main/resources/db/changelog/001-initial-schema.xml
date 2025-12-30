@@ -202,5 +202,12 @@
                 referencedColumnNames="id"
                 onDelete="SET NULL"/>
     </changeSet>
+    <changeSet id="2025-12-27 add-product-url" author="Sander">
+        <addColumn tableName="shop_item">
+            <column name="product_url" type="text">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
 
 </databaseChangeLog>

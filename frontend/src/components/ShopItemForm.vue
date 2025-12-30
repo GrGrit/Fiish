@@ -3,10 +3,18 @@ const props = defineProps({
   modelValue: Object,
   categories: Array,
   submitText: { type: String, default: 'Save' },
-  showCancel: { type: Boolean, default: true }
+  showCancel: { type: Boolean, default: true },
+  showImageInput: { type: Boolean, default: true }
 })
 
-const emit = defineEmits(['update:modelValue', 'submit', 'cancel'])
+const emit = defineEmits(['update:modelValue', 'submit', 'cancel', 'image-selected'])
+
+const onFileChange = (e) => {
+  const file = e.target.files[0]
+  if (file) {
+    emit('image-selected', file)
+  }
+}
 
 const update = (key, value) => {
   emit('update:modelValue', { ...props.modelValue, [key]: value })
@@ -47,7 +55,12 @@ const update = (key, value) => {
         {{ cat.name }}
       </option>
     </select>
-
+    <input
+        v-if="showImageInput"
+        type="file"
+        accept="image/*"
+        @change="onFileChange"
+    />
     <button @click="$emit('submit')">{{ submitText }}</button>
     <button v-if="showCancel" @click="$emit('cancel')">Cancel</button>
   </div>
