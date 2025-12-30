@@ -1,7 +1,7 @@
 <script setup>
-import {ref, onMounted, reactive} from 'vue';
-import apiClient from '@/services/api'
-import { useRouter } from 'vue-router'
+import apiClient from '@/services/api';
+import { onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 const router = useRouter()
 

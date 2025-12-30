@@ -15,20 +15,20 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/coupons")
+@RequestMapping("/api/")
 @Tag(name = "Coupons", description = "Coupons API")
 public class CouponController {
 
     private final CouponService couponService;
 
-    @PostMapping("/add")
+    @PostMapping("admin/coupons/add")
     @Operation(summary = "Add coupon", description = "Add a new coupon")
     @ApiResponse(responseCode = "200", description = "Coupon added successfully")
     public ResponseEntity<CouponResponseDto> applyCoupon(@RequestBody CouponAddDto couponAddDto) {
         return ResponseEntity.ok(couponService.addCoupon(couponAddDto));
     }
 
-    @GetMapping("/{code}")
+    @GetMapping("public/coupons/{code}")
     @Operation(summary = "Get coupon by code", description = "Get coupon by code")
     @ApiResponse(responseCode = "200", description = "Found and return coupon")
     public ResponseEntity<CouponResponseDto> getCouponByCode(@PathVariable String code) {

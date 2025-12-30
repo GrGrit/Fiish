@@ -25,8 +25,8 @@ const loadReviewStatsForOrder = async (order) => {
 
     try {
       const [avgRes, countRes] = await Promise.all([
-        apiClient.get(`reviews/items/${shopItemId}/Avg`),
-        apiClient.get(`reviews/items/${shopItemId}/Amount`)
+        apiClient.get(`/public/reviews/items/${shopItemId}/Avg`),
+        apiClient.get(`/public/reviews/items/${shopItemId}/Amount`)
       ])
 
       reviewAvg.value[shopItemId] = avgRes.data
@@ -68,8 +68,8 @@ const submitReview = async ({ rating, text }, item) => {
 
     // refresh global stats for this product
     const [avgRes, countRes] = await Promise.all([
-      apiClient.get(`reviews/items/${item.shopItemId}/Avg`),
-      apiClient.get(`reviews/items/${item.shopItemId}/Amount`)
+      apiClient.get(`/public/reviews/items/${item.shopItemId}/Avg`),
+      apiClient.get(`/public/reviews/items/${item.shopItemId}/Amount`)
     ])
 
     reviewAvg.value[item.shopItemId] = avgRes.data

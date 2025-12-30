@@ -23,7 +23,9 @@ public class SecurityConfig {
                                 .sessionManagement(sessionManagement -> sessionManagement
                                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                                 .authorizeHttpRequests(authorize -> authorize
-                                                .requestMatchers("/api/**").permitAll() // PUT PUBLIC BACK IF FIXED
+                                                .requestMatchers("/api/public/**").permitAll()
+                                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                                        .requestMatchers("/api/**").authenticated()
                                                 .anyRequest().authenticated())
                                 .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
                 return http.build();

@@ -26,7 +26,7 @@ const isLoggedIn = ref(!!token);
 // Load categories
 const fetchCategories = async () => {
   try {
-    const response = await apiClient.get('/categories');
+    const response = await apiClient.get('/public/categories');
     categories.value = response.data;
   } catch (err) {
     console.error("Failed to load categories", err);
@@ -37,7 +37,7 @@ const fetchCategories = async () => {
 const fetchShopItems = async () => {
   error.value = null;
   try {
-    const response = await apiClient.get('/shop', {
+    const response = await apiClient.get('/public/shop', {
       params: {
         minPrice: priceRange.value.min,
         maxPrice: priceRange.value.max,
@@ -57,8 +57,8 @@ const fetchShopItems = async () => {
 const fetchReviewStats = async (items) => {
   for (const item of items) {
     try {
-      const avgRes = await apiClient.get(`reviews/items/${item.id}/Avg`);
-      const countRes = await apiClient.get(`reviews/items/${item.id}/Amount`);
+      const avgRes = await apiClient.get(`/public/reviews/items/${item.id}/Avg`);
+      const countRes = await apiClient.get(`/public/reviews/items/${item.id}/Amount`);
 
       reviewAvg.value[item.id] = avgRes.data;
       reviewCount.value[item.id] = countRes.data;
@@ -113,7 +113,7 @@ const submitReview = async ({item, rating, text}) => {
     const username = tokenData.sub;
 
     await apiClient.post(
-        '/reviews',
+        '/public/reviews',
         {
           customerName: username,
           shopItemId: item.id,
