@@ -1,9 +1,10 @@
 <script setup>
-import {ref, onMounted} from 'vue';
-import apiClient from '@/services/api'
 import ShopItemCard from "@/components/ShopItemCard.vue";
 import ShopItemForm from "@/components/ShopItemForm.vue";
+import apiClient from '@/services/api';
+import { auth } from '@/stores/auth';
 import axios from "axios";
+import { computed, onMounted, ref } from 'vue';
 const shopItems = ref([])
 const loading = ref(false)
 const error = ref(null)
@@ -12,6 +13,9 @@ const reviewAvg = ref({})
 const reviewCount = ref({})
 const selectedImage = ref(null)
 const editingItemId = ref(null)
+
+const showAdminLink = computed(() => auth.loaded && auth.user && auth.isAdmin())
+
 
 const editForm = ref({
   name: '',
@@ -43,7 +47,7 @@ const saveEdit = async (id) => {
 const fetchShopItems = async () => {
   loading.value = true
   try {
-    const response = await apiClient.get('/shop')
+    const response = await apiClient.get('/public/shop')
     shopItems.value = response.data
     await fetchReviewStats(shopItems.value)
   } catch (err) {
@@ -57,8 +61,8 @@ const fetchShopItems = async () => {
 const fetchReviewStats = async (items) => {
   for (const item of items) {
     try {
-      const avgRes = await apiClient.get(`reviews/items/${item.id}/Avg`)
-      const countRes = await apiClient.get(`reviews/items/${item.id}/Amount`)
+      const avgRes = await apiClient.get(`public/reviews/items/${item.id}/Avg`)
+      const countRes = await apiClient.get(`public/reviews/items/${item.id}/Amount`)
 
       reviewAvg.value[item.id] = avgRes.data
       reviewCount.value[item.id] = countRes.data
@@ -77,7 +81,7 @@ onMounted(() => {
 
 const deleteItem = async (id) => {
   if (confirm('Delete this item?')) {
-    await apiClient.delete(`/admin/${id}`)
+    await apiClient.delete(`/admin/items/${id}`)
     await fetchShopItems() // Reload list
   }
 }
@@ -105,7 +109,7 @@ const addShopItem = async () => {
     )
       newShopItem.value.productUrl = cloudinaryRes.data.secure_url
 
-    const response = await apiClient.post('/admin', newShopItem.value)
+    const response = await apiClient.post('/admin/items', newShopItem.value)
     shopItems.value.push(response.data)  // Add to list
     // Reset form
     Object.assign(newShopItem.value, {name: '', description: '', price: null, categoryId: null, productUrl: ''})
@@ -128,7 +132,7 @@ const category = ref({
 
 const fetchCategories = async () => {
   try {
-    const response = await apiClient.get('/categories')
+    const response = await apiClient.get('/public/categories')
     categories.value = response.data
   } catch (err) {
     console.error('Failed to load categories', err)
@@ -136,7 +140,7 @@ const fetchCategories = async () => {
 }
 
 const addCategory = async () => {
-  const response = await apiClient.post('categories', category.value)
+  const response = await apiClient.post('/admin/categories', category.value)
   categories.value.push(response.data)  // Add to list
   // Reset form
   Object.assign(category.value, {name: ''})
@@ -150,7 +154,7 @@ const coupon = ref({
 
 const addCoupon = async () => {
   try {
-    await apiClient.post('/coupons/add', coupon.value)
+    await apiClient.post('/admin/coupons/add', coupon.value)
     alert('Coupon added successfully!');
     Object.assign(coupon.value, {code: '', discount: null})
   } catch (err) {
@@ -161,7 +165,8 @@ const addCoupon = async () => {
 
 </script>
 <template>
-  <div class="page-container">
+  
+  <div class="page-container" v-if="showAdminLink">
     <div class="page-card">
     <h1>Shop management</h1>
     <p>This is where we'll manage items in our shop!</p>

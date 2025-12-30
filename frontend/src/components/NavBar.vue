@@ -1,5 +1,14 @@
 <script setup lang="ts">
+import { auth } from '@/stores/auth';
+import { computed } from 'vue';
 
+const showAdminLink = computed(() => auth.loaded && auth.user && auth.isAdmin())
+
+
+const logout = () => {
+  auth.logout()
+  alert('Logged out')
+}
 </script>
 
 <template>
@@ -12,11 +21,12 @@
       <div class="nav-spacer"></div>
 
       <div class="auth-links">
-        <router-link class="auth-link" to="/admin">Admin</router-link>
+        <RouterLink class="auth-link" v-if="showAdminLink" to="/admin">Admin</RouterLink>
         <router-link class="auth-link" to="/shop">Shop</router-link>
         <router-link class="auth-link" to="/cart">Shopping Cart</router-link>
         <router-link class="auth-link" to="/profile">My Profile</router-link>
-        <router-link class="auth-link" to="/login">Login</router-link>
+        <router-link class="auth-link" to="/login" v-if="!auth.user">Login</router-link>
+        <router-link class="auth-link" to="/" v-else @click.prevent="logout">Logout</router-link>
       </div>
     </div>
   </nav>

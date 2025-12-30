@@ -1,7 +1,9 @@
 <script setup>
-import {onMounted, reactive} from 'vue';
 import apiClient from "@/services/api.js";
-import { useRouter } from 'vue-router'
+import { auth } from '@/stores/auth';
+import { reactive } from 'vue';
+import { useRouter } from 'vue-router';
+
 
 const router = useRouter()
 
@@ -10,45 +12,36 @@ const customer = reactive({
   password: ''
 })
 
-const profile = reactive({
-  name: '',
-  userId: ''
-})
-
-const fetchNameAndId = async () => {
-  const token = localStorage.getItem('user-token')
-  if (!token) {
-    return
-  }
-  try {
-    const response = await apiClient.get("/me")
-    profile.name = response.data.username
-    profile.userId = response.data.id
-  } catch (err) {
-    console.log('User not logged in')
-    if (err.response?.status === 401) {
-      localStorage.removeItem('user-token')
-    }
-  }
-}
-
-onMounted(() => {
-  fetchNameAndId()
-})
-
-
 const login = async () => {
   try {
-    console.log(customer.username)
-    const response = await apiClient.post("/public/login", customer)
-    const token = response.data.token
-    localStorage.setItem('user-token', token)
-    apiClient.defaults.headers.common['Authorization'] = "Bearer " + token
-    alert("Logged in")
+    const response = await apiClient.post('/public/login', customer)
+
+    const token = response.data?.token
+    if (!token) {
+      console.warn('Login response did not include a token:', response.data)
+    } else {
+      localStorage.setItem('user-token', token)
+      apiClient.defaults.headers.common['Authorization'] = 'Bearer ' + token
+    }
+    try {
+      const meRes = await apiClient.get('me')
+      console.log("me response:", meRes.data);
+      auth.user = meRes.data
+    } catch (meErr) {
+      auth.user = null
+    } finally {
+      auth.loaded = true
+    }
+    
+
+    alert('Logged in')
     router.push('/')
   } catch (err) {
+    auth.loaded = true
+    auth.user = null
+
     if (err.response) {
-      alert(`Failed signin: ${err.response.data}`)
+      alert(`Failed signin: ${err.response.data || err.response.statusText}`)
     } else {
       alert(`Failed signin: ${err.message}`)
     }
@@ -68,12 +61,6 @@ const login = async () => {
   <div>
     <p>Dont have an account?</p>
     <p>Sign in here <router-link to="/signin">Create account</router-link></p>
-  </div>
-  <div v-if="profile != null">
-    <p>
-      {{profile.name}}
-      {{profile.userId}}
-    </p>
   </div>
 </div>
 

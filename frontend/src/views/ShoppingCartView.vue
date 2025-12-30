@@ -103,8 +103,8 @@ const fetchReviewStats = async (items) => {
     try {
       const shopItemId = item.shopItemId
 
-      const avgRes = await apiClient.get(`reviews/items/${shopItemId}/Avg`)
-      const countRes = await apiClient.get(`reviews/items/${shopItemId}/Amount`)
+      const avgRes = await apiClient.get(`/public/reviews/items/${shopItemId}/Avg`)
+      const countRes = await apiClient.get(`/public/reviews/items/${shopItemId}/Amount`)
 
       reviewAvg.value[shopItemId] = avgRes.data
       reviewCount.value[shopItemId] = countRes.data
@@ -147,7 +147,7 @@ const buyNow = async () => {
 
 const applyCoupon = async () => {
   try {
-    await apiClient.get(`/coupons/${couponCode.value}`);
+    await apiClient.get(`/public/coupons/${couponCode.value}`);
     alert('Coupon applied successfully')
     couponCode.value = ''
   } catch (err) {

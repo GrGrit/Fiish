@@ -4,15 +4,17 @@ import com.example.veebilehekala.controller.signin.LoginRequestDto;
 import com.example.veebilehekala.controller.signin.ProfileResponseDto;
 import com.example.veebilehekala.controller.signin.SignInRequestDto;
 import com.example.veebilehekala.controller.signin.SignInRequestResponseDto;
+import com.example.veebilehekala.entity.Customer;
+import com.example.veebilehekala.entity.Role;
+import com.example.veebilehekala.exception.ApplicationException;
 import com.example.veebilehekala.mapper.CustomerMapper;
 import com.example.veebilehekala.mapper.SignInRequestMapper;
-import com.example.veebilehekala.entity.Customer;
+import com.example.veebilehekala.repository.RoleRepository;
 import com.example.veebilehekala.repository.SignInRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import lombok.extern.slf4j.Slf4j;
-import com.example.veebilehekala.exception.ApplicationException;
 
 @Service
 @RequiredArgsConstructor
@@ -24,10 +26,14 @@ public class SignupService {
     private final CustomerMapper customerMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenService jwtTokenService;
+    private final RoleRepository roleRepository;
 
     public SignInRequestResponseDto addCustomer(SignInRequestDto signInRequestDto) {
         Customer customer = customerMapper.mapToCustomer(signInRequestDto);
         customer.setPassword(passwordEncoder.encode(signInRequestDto.getPassword()));
+        Role userRole = roleRepository.findByName("ROLE_USER")
+                .orElseThrow(() -> new IllegalStateException("ROLE_USER not found"));
+        customer.getRoles().add(userRole);
         customerRepository.save(customer);
         log.info("Customer created: {}", customer.getId());
         String token = jwtTokenService.generateToken(customer);
