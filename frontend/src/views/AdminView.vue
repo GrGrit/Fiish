@@ -154,7 +154,7 @@ const coupon = ref({
 
 const addCoupon = async () => {
   try {
-    await apiClient.post('/admin/coupons/add', coupon.value)
+    await apiClient.post('/admin/coupons', coupon.value)
     alert('Coupon added successfully!');
     Object.assign(coupon.value, {code: '', discount: null})
   } catch (err) {

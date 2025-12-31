@@ -56,7 +56,7 @@ const emit = defineEmits(['submit-review'])
 
     <div class="item-price">
       <span class="price">
-        €{{ item.price.toFixed(2) }}
+        €{{ item.totalPrice.toFixed(2) }}
       </span>
 
       <slot name="actions" />

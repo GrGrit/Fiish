@@ -21,7 +21,7 @@ public class CouponController {
 
     private final CouponService couponService;
 
-    @PostMapping("admin/coupons/add")
+    @PostMapping("admin/coupons")
     @Operation(summary = "Add coupon", description = "Add a new coupon")
     @ApiResponse(responseCode = "200", description = "Coupon added successfully")
     public ResponseEntity<CouponResponseDto> applyCoupon(@RequestBody CouponAddDto couponAddDto) {
