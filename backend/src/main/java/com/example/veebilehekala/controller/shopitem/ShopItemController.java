@@ -4,6 +4,7 @@ import com.example.veebilehekala.service.ShopItemService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -50,7 +51,7 @@ public class ShopItemController {
     @Operation(summary = "Create shop item", description = "Create new shop item")
     @ApiResponse(responseCode = "201", description = "Shop item created")
     @ResponseStatus(HttpStatus.CREATED)
-    public ShopItemResponseDto createShopItem(@RequestBody ShopItemDto shopItemDto) {
+    public ShopItemResponseDto createShopItem(@Valid @RequestBody ShopItemDto shopItemDto) {
         return shopItemService.createShopItem(shopItemDto);
     }
 
@@ -67,11 +68,13 @@ public class ShopItemController {
     @ApiResponse(responseCode = "200", description = "Shop item updated")
     public ShopItemResponseDto updateShopItem(
             @PathVariable Integer id,
-            @RequestBody ShopItemDto shopItemDto) {
+            @Valid @RequestBody ShopItemDto shopItemDto) {
         return shopItemService.updateShopItem(id, shopItemDto);
     }
 
-    @PostMapping("admin/image/sign")
+    @GetMapping("admin/image/sign")
+    @Operation(summary = "Key for API", description = "Information for image upload")
+    @ApiResponse(responseCode = "200", description = "returned keys for image upload")
     public Map<String, Object> signImageUpload() {
         return shopItemService.signImageUpload();
     }

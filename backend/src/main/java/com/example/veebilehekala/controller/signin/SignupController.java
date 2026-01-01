@@ -1,5 +1,11 @@
 package com.example.veebilehekala.controller.signin;
 
+import com.example.veebilehekala.service.SignupService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -7,15 +13,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-
-import com.example.veebilehekala.service.SignupService;
-
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-
-import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,21 +25,22 @@ public class SignupController {
     private final SignupService signupService;
 
     @PostMapping("public/signin")
+    @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Signup", description = "Signup new user")
     @ApiResponse(responseCode = "200", description = "User signed up")
-    public ResponseEntity<Object> addCustomer(@RequestBody SignInRequestDto signInRequestDto) {
+    public ResponseEntity<Object> addCustomer(@Valid @RequestBody SignInRequestDto signInRequestDto) {
         try {
             SignInRequestResponseDto response = signupService.addCustomer(signInRequestDto);
-            return ResponseEntity.ok().body(response);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (RuntimeException e) {
-            return ResponseEntity.status(401).body("Something went wrong (:");
+            return ResponseEntity.status(401).body("Something went wrong");
         }
     }
 
     @PostMapping("public/login")
     @Operation(summary = "Login", description = "Login user")
     @ApiResponse(responseCode = "200", description = "User logged in")
-    public ResponseEntity<Object> customerLogin(@RequestBody LoginRequestDto loginRequestDto) {
+    public ResponseEntity<Object> customerLogin(@Valid @RequestBody LoginRequestDto loginRequestDto) {
         try {
             SignInRequestResponseDto response = signupService.checkLogin(loginRequestDto);
             return ResponseEntity.ok().body(response);

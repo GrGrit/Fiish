@@ -13,5 +13,6 @@ public interface CartItemMapper {
     @Mapping(target = "description", source = "shopItem.description")
     @Mapping(target = "price", source = "shopItem.price")
     @Mapping(target = "productUrl", source = "shopItem.productUrl")
+    @Mapping(target = "totalPrice", expression = "java(item.getQuantity() * item.getShopItem().getPrice())")
     CartItemResponseDto toResponseDto(CartItem item);
 }

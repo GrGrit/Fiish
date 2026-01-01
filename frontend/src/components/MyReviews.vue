@@ -1,6 +1,6 @@
 <script setup>
-import { ref, onMounted } from 'vue'
 import apiClient from '@/services/api'
+import { onMounted, ref } from 'vue'
 
 const reviews = ref([])
 const loading = ref(false)
@@ -10,7 +10,7 @@ const fetchMyReviews = async () => {
   loading.value = true
   error.value = null
   try {
-    const res = await apiClient.get('/reviews/me')
+    const res = await apiClient.get('/public/reviews/me')
     reviews.value = res.data
   } catch (err) {
     error.value = 'Failed to load reviews'
