@@ -2,11 +2,19 @@ package com.example.veebilehekala.service;
 
 import com.example.veebilehekala.controller.order.CreateOrderDto;
 import com.example.veebilehekala.controller.order.OrderResponseDto;
-import com.example.veebilehekala.controller.orderitem.CreateOrderItemDto;
-import com.example.veebilehekala.entity.*;
+import com.example.veebilehekala.entity.CartItem;
+import com.example.veebilehekala.entity.Coupon;
+import com.example.veebilehekala.entity.Customer;
+import com.example.veebilehekala.entity.Order;
+import com.example.veebilehekala.entity.OrderItem;
+import com.example.veebilehekala.entity.ShopItem;
 import com.example.veebilehekala.mapper.OrderMapper;
-import com.example.veebilehekala.repository.*;
+import com.example.veebilehekala.repository.CartItemRepository;
+import com.example.veebilehekala.repository.CouponRepository;
+import com.example.veebilehekala.repository.OrderRepository;
+import com.example.veebilehekala.repository.SignInRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +41,7 @@ public class OrderService {
         order.setCustomer(customer);
         order.setCreatedAt(LocalDateTime.now());
 
-        if (dto.getCouponId() != null) {
+        if (dto != null && dto.getCouponId() != null) {
             Coupon coupon = couponRepository.findById(dto.getCouponId())
                     .orElseThrow(() -> new IllegalArgumentException("Coupon not found: " + dto.getCouponId()));
             order.setCoupon(coupon);
@@ -83,10 +91,18 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public List<OrderResponseDto> getOrdersByCustomer(String customerName) {
-        List<Order> orders = ordersRepository.findByCustomer_UsernameIgnoreCase(customerName);
+    public List<OrderResponseDto> getOrdersByCustomer(Authentication authentication) {
+        Long id = getUserIdFromAuth(authentication);
+        List<Order> orders = ordersRepository.findAllByCustomerId(id);
         return orders.stream()
                 .map(orderMapper::toDto)
                 .toList();
+    }
+
+    public Long getUserIdFromAuth(Authentication authentication) {
+        String username = authentication.getName();
+        return signInRepository.findByUsernameIgnoreCase(username)
+                .orElseThrow(() -> new RuntimeException("User not found"))
+                .getId();
     }
 }

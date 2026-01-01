@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.veebilehekala.service.SignupService;
@@ -26,14 +27,15 @@ public class SignupController {
     private final SignupService signupService;
 
     @PostMapping("public/signin")
+    @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Signup", description = "Signup new user")
     @ApiResponse(responseCode = "200", description = "User signed up")
     public ResponseEntity<Object> addCustomer(@RequestBody SignInRequestDto signInRequestDto) {
         try {
             SignInRequestResponseDto response = signupService.addCustomer(signInRequestDto);
-            return ResponseEntity.ok().body(response);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (RuntimeException e) {
-            return ResponseEntity.status(401).body("Something went wrong (:");
+            return ResponseEntity.status(401).body("Something went wrong");
         }
     }
 
