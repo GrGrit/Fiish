@@ -1,8 +1,8 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import apiClient from '@/services/api'
+import MyReviews from '@/components/MyReviews.vue';
 import ReviewBox from "@/components/ReviewBox.vue";
-import MyReviews from '@/components/MyReviews.vue'
+import apiClient from '@/services/api';
+import { onMounted, ref } from 'vue';
 
 
 const profile = ref(null)
@@ -46,7 +46,7 @@ const submitReview = async ({ rating, text }, item) => {
     const username = tokenData.sub;
 
     await apiClient.post(
-        '/reviews',
+        'public/reviews',
         {
           customerName: username,
           shopItemId: item.shopItemId,
@@ -67,6 +67,7 @@ const submitReview = async ({ rating, text }, item) => {
     }
 
     // refresh global stats for this product
+    console.log('shopItemId', item.shopItemId);
     const [avgRes, countRes] = await Promise.all([
       apiClient.get(`/public/reviews/items/${item.shopItemId}/Avg`),
       apiClient.get(`/public/reviews/items/${item.shopItemId}/Amount`)
@@ -83,7 +84,18 @@ const submitReview = async ({ rating, text }, item) => {
 
 const fetchProfile = async () => {
   try {
-    const response = await apiClient.get('/me')
+    const token = localStorage.getItem('user-token')
+  if (!token) {
+    isLoggedIn.value = false
+    return
+  }
+    const response = await apiClient.get('/me',
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+    )
     profile.value = response.data
     await fetchOrders(profile.value.username)
   } catch (err) {
@@ -100,7 +112,11 @@ const fetchOrders = async (username) => {
   }
   loading.value = true
   try {
-    const response = await apiClient.get(`/order/customer/${username}`)
+    const response = await apiClient.get(`/order/customer`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
     orders.value = response.data
   } catch (err) {
     error.value = 'Failed to load orders'
@@ -123,6 +139,7 @@ const toggleOrder = async (orderId) => {
     const res = await apiClient.get(`/order/${orderId}`)
     order.items = res.data.items
   }
+  console.log('order', order)
 
   await loadReviewStatsForOrder(order)
 }

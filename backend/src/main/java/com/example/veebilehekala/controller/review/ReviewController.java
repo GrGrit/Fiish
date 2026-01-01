@@ -93,6 +93,8 @@ public class ReviewController {
     }
 
     @GetMapping("/me/{shopItemId}")
+    @Operation(summary = "Get review", description = "Get my review for a specific shop item")
+    @ApiResponse(responseCode = "200", description = "Review")
     public ReviewResponseDto getMyReviewForItem(
             @PathVariable Integer shopItemId,
             Authentication authentication
@@ -103,6 +105,7 @@ public class ReviewController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete review", description = "Delete review")
     @ApiResponse(responseCode = "204", description = "Review deleted")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteReview(@PathVariable Integer id) {
         reviewService.deleteReview(id);
     }

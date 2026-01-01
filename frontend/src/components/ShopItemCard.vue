@@ -1,5 +1,4 @@
 <script setup>
-
 import ReviewBox from "@/components/ReviewBox.vue";
 
 const props = defineProps({
@@ -12,19 +11,21 @@ const props = defineProps({
   shopItemId: { type: Number, required: true } // for review popup
 })
 
+const emit = defineEmits(['submit-review']);
+
 const submitReview = (payload) => {
+  if (!props.item) return;
   emit('submit-review', {
     item: props.item,
     rating: payload.rating,
     text: payload.text
-  })
-}
-const emit = defineEmits(['submit-review'])
+  });
+};
 
 </script>
 
 <template>
-  <div class="product-card">
+  <div v-if="item" class="product-card" >
     <div class="item-image">
       <img
           v-if="item.productUrl"
@@ -55,8 +56,12 @@ const emit = defineEmits(['submit-review'])
     </div>
 
     <div class="item-price">
-      <span class="price">
+      <span v-if="item.totalPrice != null" class="price">
         €{{ item.totalPrice.toFixed(2) }}
+      </span>
+      <span v-else class="price">
+        €{{ item.price.toFixed(2) }}
+
       </span>
 
       <slot name="actions" />

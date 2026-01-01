@@ -25,6 +25,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.Authentication;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -35,6 +36,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 
 @ExtendWith(MockitoExtension.class)
 public class OrderServiceTest {
@@ -47,6 +49,8 @@ public class OrderServiceTest {
     private  CartItemRepository cartItemRepository;
     @Mock
     private CouponRepository couponRepository;
+    @Mock
+    private  JwtTokenService jwtTokenService;
 
     @Spy
     private  OrderMapper orderMapper = new OrderMapperImpl();
@@ -65,6 +69,8 @@ public class OrderServiceTest {
     private OrderItemResponseDto orderItemResponseDto;
     private CreateOrderItemDto createOrderItemDto;
     private Order order2;
+    private String token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huLmRvZSIsImlhdCI6MTY4MjY1NzIyMiwiZXhwIjoxNjgyNjU3NTgyfQ.e9I62R2iXwPwNQoYsV4u2B-tDxXbU-tU8ZJHnQVHkM";
+
 
     @BeforeEach
     void setUp() {
@@ -198,11 +204,17 @@ public class OrderServiceTest {
 
     @Test
     void testGetOrderByCustomerWorks() {
-        given(ordersRepository.findByCustomer_UsernameIgnoreCase("testuser"))
-                .willReturn(List.of(order));
+        Authentication authentication = mock(Authentication.class);
 
-        List<OrderResponseDto> orders = orderService.getOrdersByCustomer("testuser");
+        given(authentication.getName()).willReturn("testuser");
+        given(signInRepository.findByUsernameIgnoreCase("testuser"))
+                .willReturn(Optional.of(customer));
+        given(ordersRepository.findById(1L))
+                .willReturn(List.of(order, order2));
 
-        assertEquals(List.of(orderResponseDto), orders);
+        List<OrderResponseDto> orders = orderService.getOrdersByCustomer(authentication);
+
+        assertEquals(2, orders.size());
+        assertEquals(orderResponseDto, orders.get(0));
     }
 }
