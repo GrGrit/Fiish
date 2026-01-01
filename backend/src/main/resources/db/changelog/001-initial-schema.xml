@@ -8,7 +8,7 @@
 
     <changeSet id="2025-21-11 Category table" author="Markus Käpp">
         <createTable tableName="category">
-            <column name="id" type="bigserial">
+            <column name="id" type="bigserial" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="name" type="text">
@@ -18,7 +18,7 @@
     </changeSet>
     <changeSet id="2025-03-10 Shop item table" author="Markus Käpp">
         <createTable tableName="shop_item">
-            <column name="id" type="bigserial">
+            <column name="id" type="bigserial" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="name" type="text">
@@ -40,7 +40,7 @@
 
     <changeSet id="2025-08-10 Shopping cart table" author="Gregor Gritsenko">
         <createTable tableName="cart_items">
-            <column name="id" type="bigserial">
+            <column name="id" type="bigserial"  autoIncrement="true">
                 <constraints primaryKey="true"/>
             </column>
             <column name="user_id" type="bigint">
@@ -69,7 +69,7 @@
     </changeSet>
     <changeSet id="2025-11-10 Customer" author="Sander">
         <createTable tableName="customer">
-            <column name="id" type="bigserial">
+            <column name="id" type="bigserial"  autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="name" type="text">
@@ -89,7 +89,7 @@
 
     <changeSet id="2025-11-22 Review table" author="Markus">
         <createTable tableName="review">
-            <column name="id" type="bigserial">
+            <column name="id" type="bigserial"  autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
 
@@ -123,7 +123,7 @@
     </changeSet>
     <changeSet id="2025-11-23 Coupon table" author="Sander">
         <createTable tableName="coupon">
-            <column name="id" type="bigserial">
+            <column name="id" type="bigserial"  autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="code" type="text">
@@ -137,7 +137,7 @@
 
     <changeSet id="2025-03-12 Orders table" author="Markus">
         <createTable tableName="orders">
-            <column name="id" type="bigserial">
+            <column name="id" type="bigserial"  autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
 
@@ -164,7 +164,7 @@
 
     <changeSet id="2025-03-12 Order items table" author="Markus">
         <createTable tableName="order_item">
-            <column name="id" type="bigserial">
+            <column name="id" type="bigserial"  autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
 
@@ -209,7 +209,7 @@
     </changeSet>
     <changeSet id="2025-12-29 add-role-related" author="Sander">
         <createTable tableName="roles">
-            <column name="id" type="bigserial">
+            <column name="id" type="bigserial" autoIncrement="true">
                 <constraints primaryKey="true"/>
             </column>
             <column name="name" type="varchar(50)">
