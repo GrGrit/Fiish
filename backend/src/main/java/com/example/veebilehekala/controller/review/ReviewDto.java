@@ -1,6 +1,5 @@
 package com.example.veebilehekala.controller.review;
 
-import lombok.Builder;
 import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -8,7 +7,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Max;
 
 @Data
-@Builder
 public class ReviewDto {
     @NotBlank(message = "Customer name is required")
     private String customerName;

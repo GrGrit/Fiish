@@ -1,13 +1,11 @@
 package com.example.veebilehekala.controller.orderitem;
 
-import lombok.Builder;
 import lombok.Data;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Data
-@Builder
 public class CreateOrderItemDto {
 
     @Schema(description = "Shop item ID", example = "3")

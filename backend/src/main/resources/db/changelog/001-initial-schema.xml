@@ -8,7 +8,7 @@
 
     <changeSet id="2025-21-11 Category table" author="Markus Käpp">
         <createTable tableName="category">
-            <column name="id" type="bigserial">
+            <column name="id" type="int" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="name" type="text">
@@ -18,7 +18,7 @@
     </changeSet>
     <changeSet id="2025-03-10 Shop item table" author="Markus Käpp">
         <createTable tableName="shop_item">
-            <column name="id" type="bigserial">
+            <column name="id" type="int" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="name" type="text">
@@ -27,10 +27,10 @@
             <column name="description" type="text">
                 <constraints nullable="false"/>
             </column>
-            <column name="price" type="float4">
+            <column name="price" type="float">
                 <constraints nullable="false"/>
             </column>
-            <column name="category_id" type="bigint">
+            <column name="category_id" type="int">
                 <constraints nullable="false"
                              foreignKeyName="fk_shop_item_category"
                              references="category(id)" />
@@ -40,13 +40,13 @@
 
     <changeSet id="2025-08-10 Shopping cart table" author="Gregor Gritsenko">
         <createTable tableName="cart_items">
-            <column name="id" type="bigserial">
+            <column name="id" type="integer" autoIncrement="true">
                 <constraints primaryKey="true"/>
             </column>
-            <column name="user_id" type="bigint">
+            <column name="user_id" type="integer">
                 <constraints nullable="false"/>
             </column>
-            <column name="shop_item_id" type="bigint">
+            <column name="shop_item_id" type="integer">
                 <constraints nullable="false"/>
             </column>
             <column name="quantity" type="integer" defaultValue="1">
@@ -69,7 +69,7 @@
     </changeSet>
     <changeSet id="2025-11-10 Customer" author="Sander">
         <createTable tableName="customer">
-            <column name="id" type="bigserial">
+            <column name="id" type="int" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="name" type="text">
@@ -89,19 +89,20 @@
 
     <changeSet id="2025-11-22 Review table" author="Markus">
         <createTable tableName="review">
-            <column name="id" type="bigserial">
+            <column name="id" type="int" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
 
-            <column name="customer_id" type="bigint">
+            <column name="customer_id" type="int">
                 <constraints nullable="false"
                              foreignKeyName="fk_review_customer"
                              references="customer(id)"/>
             </column>
 
-            <column name="shop_item_id" type="bigint">
+            <column name="shop_item_id" type="int">
                 <constraints nullable="false"/>
             </column>
+
 
             <column name="rating" type="int">
                 <constraints nullable="false"/>
@@ -123,13 +124,13 @@
     </changeSet>
     <changeSet id="2025-11-23 Coupon table" author="Sander">
         <createTable tableName="coupon">
-            <column name="id" type="bigserial">
+            <column name="id" type="int" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="code" type="text">
                 <constraints nullable="false" unique="true"/>
             </column>
-            <column name="discount" type="float4">
+            <column name="discount" type="float">
                 <constraints nullable="false"/>
             </column>
         </createTable>
@@ -137,48 +138,49 @@
 
     <changeSet id="2025-03-12 Orders table" author="Markus">
         <createTable tableName="orders">
-            <column name="id" type="bigserial">
+            <column name="id" type="int" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
 
-            <column name="customer_id" type="bigint">
+            <column name="customer_id" type="int">
                 <constraints nullable="false"
                              foreignKeyName="fk_orders_customer"
                              references="customer(id)"/>
             </column>
 
-            <column name="total_price" type="float4">
+            <column name="total_price" type="float">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="coupon_id" type="bigint">
+            <column name="coupon_id" type="int">
                 <constraints nullable="true"
                              foreignKeyName="fk_orders_coupon"
                              references="coupon(id)"/>
             </column>
 
-            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="created_at" type="timestamp"
+                    defaultValueComputed="CURRENT_TIMESTAMP"/>
         </createTable>
     </changeSet>
 
 
     <changeSet id="2025-03-12 Order items table" author="Markus">
         <createTable tableName="order_item">
-            <column name="id" type="bigserial">
+            <column name="id" type="int" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
 
-            <column name="order_id" type="bigint">
+            <column name="order_id" type="int">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="shop_item_id" type="bigint">
+            <column name="shop_item_id" type="int">
                 <constraints nullable="true"/>
             </column>
 
             <column name="name_snapshot" type="text"/>
             <column name="category_snapshot" type="text"/>
-            <column name="unit_price" type="float4"/>
+            <column name="unit_price" type="float"/>
             <column name="quantity" type="int" defaultValueNumeric="1"/>
         </createTable>
 

@@ -1,7 +1,7 @@
 <script setup>
+import {ref, onMounted, computed} from 'vue'
+import apiClient from '@/services/api'
 import ShopItemCard from "@/components/ShopItemCard.vue";
-import apiClient from '@/services/api';
-import { computed, onMounted, ref } from 'vue';
 
 const items = ref([])
 const loading = ref(false)
@@ -63,7 +63,7 @@ const removeItem = async (id) => {
 }
 
 const subtotal = computed(() => {
-  return items.value.reduce((sum, item) => sum + (item.totalPrice || 0), 0)
+  return items.value.reduce((sum, item) => sum + (item.price || 0), 0)
 })
 
 const submitReview = async ({item, rating, text }) => {
