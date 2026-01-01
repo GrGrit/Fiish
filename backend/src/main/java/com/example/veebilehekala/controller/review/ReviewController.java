@@ -4,6 +4,7 @@ import com.example.veebilehekala.service.ReviewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -31,7 +32,7 @@ public class ReviewController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create review", description = "Create new review")
     @ApiResponse(responseCode = "201", description = "Review created")
-    public ReviewResponseDto createReview(@RequestBody ReviewDto request) {
+    public ReviewResponseDto createReview(@Valid @RequestBody ReviewDto request) {
         return reviewService.createReview(request);
     }
 
