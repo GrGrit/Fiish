@@ -209,7 +209,7 @@ public class OrderServiceTest {
         given(authentication.getName()).willReturn("testuser");
         given(signInRepository.findByUsernameIgnoreCase("testuser"))
                 .willReturn(Optional.of(customer));
-        given(ordersRepository.findById(1L))
+        given(ordersRepository.findAllByCustomerId(1L))
                 .willReturn(List.of(order, order2));
 
         List<OrderResponseDto> orders = orderService.getOrdersByCustomer(authentication);
