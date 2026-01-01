@@ -139,7 +139,6 @@ const toggleOrder = async (orderId) => {
     const res = await apiClient.get(`/order/${orderId}`)
     order.items = res.data.items
   }
-  console.log('order', order)
 
   await loadReviewStatsForOrder(order)
 }
