@@ -71,7 +71,9 @@ public class ShopItemController {
         return shopItemService.updateShopItem(id, shopItemDto);
     }
 
-    @PostMapping("admin/image/sign")
+    @GetMapping("admin/image/sign")
+    @Operation(summary = "Key for API", description = "Information for image upload")
+    @ApiResponse(responseCode = "200", description = "returned keys for image upload")
     public Map<String, Object> signImageUpload() {
         return shopItemService.signImageUpload();
     }

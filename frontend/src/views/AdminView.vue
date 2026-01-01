@@ -39,7 +39,7 @@ const cancelEdit = () => {
 }
 
 const saveEdit = async (id) => {
-  await apiClient.put(`/admin/${id}`, editForm.value)
+  await apiClient.put(`/admin/items/${id}`, editForm.value)
   editingItemId.value = null
   await fetchShopItems()
 }
@@ -95,7 +95,7 @@ const newShopItem = ref({
 
 const addShopItem = async () => {
   try {
-    const signRes = await apiClient.post('/admin/image/sign')
+    const signRes = await apiClient.get('/admin/image/sign')
     const { cloudName, apiKey, timestamp, signature } = signRes.data
     const formData = new FormData()
     formData.append('file', selectedImage.value)
@@ -154,7 +154,7 @@ const coupon = ref({
 
 const addCoupon = async () => {
   try {
-    await apiClient.post('/admin/coupons/add', coupon.value)
+    await apiClient.post('/admin/coupons', coupon.value)
     alert('Coupon added successfully!');
     Object.assign(coupon.value, {code: '', discount: null})
   } catch (err) {
