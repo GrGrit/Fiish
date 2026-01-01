@@ -1,6 +1,5 @@
 package com.example.veebilehekala.controller.shopitem;
 
-import lombok.Builder;
 import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -8,7 +7,6 @@ import jakarta.validation.constraints.Min;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Data
-@Builder
 public class ShopItemDto {
     @Schema(description = "Shop item id", example = "1")
     private Integer id;
