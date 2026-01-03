@@ -3,14 +3,7 @@ package com.example.veebilehekala.controller.cartitem;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.example.veebilehekala.service.CartService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -63,5 +56,31 @@ public class CartController {
     public void clearCart(Authentication auth) {
         Long userId = cartService.getUserIdFromAuth(auth);
         cartService.clearCart(userId);
+    }
+
+    @PutMapping("cart/{id}/increase")
+    @Operation(summary = "Increase quantity", description = "Increase cart item quantity by 1")
+    @ApiResponse(responseCode = "200", description = "Quantity increased")
+    public CartItemResponseDto increaseQuantity(@PathVariable Integer id, Authentication auth) {
+        Long userId = cartService.getUserIdFromAuth(auth);
+        return cartService.increaseQuantity(userId, id);
+    }
+
+    @PutMapping("cart/{id}/decrease")
+    @Operation(summary = "Decrease quantity", description = "Decrease cart item quantity by 1")
+    @ApiResponse(responseCode = "200", description = "Quantity decreased")
+    public CartItemResponseDto decreaseQuantity(@PathVariable Integer id, Authentication auth) {
+        Long userId = cartService.getUserIdFromAuth(auth);
+        return cartService.decreaseQuantity(userId, id);
+    }
+
+    @GetMapping("cart/summary")
+    @Operation(summary = "Get cart summary with coupon", description = "Calculate cart total with applied coupon")
+    @ApiResponse(responseCode = "200", description = "Cart summary")
+    public ResponseEntity<CartSummaryDto> getCartSummary(
+            @RequestParam(required = false) String couponCode,
+            Authentication auth) {
+        Long userId = cartService.getUserIdFromAuth(auth);
+        return ResponseEntity.ok(cartService.getCartSummary(userId, couponCode));
     }
 }

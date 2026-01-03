@@ -20,7 +20,11 @@ public class CouponService {
     public CouponResponseDto getCouponByCode(String code) {
         Coupon coupon = couponRepository.findByCode(code)
                 .orElseThrow(() -> new ApplicationException("Coupon not found", 404));
-        return new CouponResponseDto(true);
+        return CouponResponseDto.builder()
+                .code(coupon.getCode())
+                .discount(coupon.getDiscount())
+                .success(true)
+                .build();
     }
 
     public CouponResponseDto addCoupon(CouponAddDto couponAddDto) {
@@ -33,6 +37,10 @@ public class CouponService {
         newCoupon.setDiscount(couponAddDto.getDiscount());
         couponRepository.save(newCoupon);
         log.info("Coupon added: {}", newCoupon.getCode());
-        return new CouponResponseDto(true);
+        return CouponResponseDto.builder()
+                .code(newCoupon.getCode())
+                .discount(newCoupon.getDiscount())
+                .success(true)
+                .build();
     }
 }
