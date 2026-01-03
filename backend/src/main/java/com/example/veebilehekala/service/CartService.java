@@ -7,6 +7,7 @@ import com.example.veebilehekala.entity.CartItem;
 import com.example.veebilehekala.entity.Coupon;
 import com.example.veebilehekala.entity.ShopItem;
 import com.example.veebilehekala.mapper.CartItemMapper;
+import com.example.veebilehekala.mapper.CartMapper;
 import com.example.veebilehekala.repository.*;
 import org.springframework.security.core.Authentication;
 import lombok.RequiredArgsConstructor;
@@ -131,12 +132,6 @@ public class CartService {
                 appliedCouponCode = couponCode;
             }
         }
-        float total = subtotal - discount;
-        return CartSummaryDto.builder()
-                .subtotal(subtotal)
-                .discount(discount)
-                .total(total)
-                .couponCode(appliedCouponCode)
-                .build();
+        return CartMapper.toSummaryDto(subtotal, discount, appliedCouponCode);
     }
 }
