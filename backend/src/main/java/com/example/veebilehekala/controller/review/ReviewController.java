@@ -36,12 +36,6 @@ public class ReviewController {
         return reviewService.createReview(request);
     }
 
-//    @PutMapping("{shopItemId}")
-//    public ReviewResponseDto updateReview(@PathVariable Long shopItemId, @RequestBody ReviewDto request) {
-//        // TODO;
-//        return;
-//    }
-
     @GetMapping
     @Operation(summary = "Get all reviews", description = "Get all reviews")
     @ApiResponse(responseCode = "200", description = "Found and return reviews")
