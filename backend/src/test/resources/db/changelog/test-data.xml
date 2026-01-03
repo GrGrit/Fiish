@@ -45,7 +45,7 @@
             <column name="comment" value="Great product!"/>
             <column name="created_at" valueDate="2024-01-01T10:00:00"/>
         </insert>
-        <insert tableName="cart_items">
+        <insert tableName="cart_item">
             <column name="user_id" valueNumeric="2"/>
             <column name="shop_item_id" valueNumeric="1"/>
             <column name="quantity" valueNumeric="2"/>

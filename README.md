@@ -1,8 +1,8 @@
-# 🐟 Fishing E-Store
+# Fishing E-Store
 
 A full-stack e-commerce platform for fishing supplies — built with **Spring Boot**, **Vue.js**, and **PostgreSQL**, fully containerized using **Docker**.
 
-## 📖 Project Introduction
+## Project Introduction
 
 FIISH E-Store is a web application designed for selling fishing equipment and supplies online.
 
@@ -12,7 +12,7 @@ The purpose is to learn web development and make Sander's dad a website for his 
 
 ---
 
-## ⚙️ Technology Stack
+## Technology Stack
 
 ### Backend
 
@@ -38,7 +38,7 @@ The purpose is to learn web development and make Sander's dad a website for his 
 
 ---
 
-## 🚀 How to Run the Application
+## How to Run the Application
 
 ### Prerequisites
 
@@ -52,6 +52,10 @@ The purpose is to learn web development and make Sander's dad a website for his 
 cd backend
 docker-compose up -d postgres
 ```
+
+### 1. Create a .env file
+
+Copy over the .env.example file and fill out with the correct postgres information and cloudinary API information.
 
 #### 2. Run Backend Manually
 
@@ -173,7 +177,7 @@ docker-compose up -d
 
 ---
 
-## 🧑‍💻 Author
+##  Authors
 
 **Fishing E-Store Team**
 

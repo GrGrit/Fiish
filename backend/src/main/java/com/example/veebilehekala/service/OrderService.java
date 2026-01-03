@@ -73,7 +73,7 @@ public class OrderService {
 
         // apply coupon if present
         if (order.getCoupon() != null) {
-            total = (float) (total * (1 - order.getCoupon().getDiscount()));
+            total = (total * (1 - order.getCoupon().getDiscount()));
         }
 
         order.setTotalPrice(total);
