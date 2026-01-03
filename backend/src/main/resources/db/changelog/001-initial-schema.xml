@@ -39,7 +39,7 @@
     </changeSet>
 
     <changeSet id="2025-08-10 Shopping cart table" author="Gregor Gritsenko">
-        <createTable tableName="cart_items">
+        <createTable tableName="cart_item">
             <column name="id" type="bigserial"  autoIncrement="true">
                 <constraints primaryKey="true"/>
             </column>
@@ -54,16 +54,16 @@
             </column>
         </createTable>
         <addForeignKeyConstraint
-                baseTableName="cart_items"
+                baseTableName="cart_item"
                 baseColumnNames="shop_item_id"
                 constraintName="fk_cart_item_shop_item"
                 referencedTableName="shop_item"
                 referencedColumnNames="id"
                 onDelete="CASCADE"/>
-        <createIndex tableName="cart_items" indexName="idx_cart_user_id">
+        <createIndex tableName="cart_item" indexName="idx_cart_user_id">
             <column name="user_id"/>
         </createIndex>
-        <addUniqueConstraint tableName="cart_items"
+        <addUniqueConstraint tableName="cart_item"
                              columnNames="user_id, shop_item_id"
                              constraintName="unique_user_item"/>
     </changeSet>

@@ -9,6 +9,12 @@ import lombok.Data;
 @AllArgsConstructor
 @Builder
 public class CouponResponseDto {
+    @Schema(description = "Coupon code", example = "SUMMER2024")
+    private String code;
+
+    @Schema(description = "Discount percentage (0-1)", example = "0.15")
+    private float discount;
+
     @Schema(description = "Success", example = "true")
     private boolean success;
 
