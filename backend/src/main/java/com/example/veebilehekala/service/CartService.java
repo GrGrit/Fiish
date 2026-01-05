@@ -47,10 +47,7 @@ public class CartService {
             CartItem updated = cartItemRepository.save(cartItem);
             return cartItemMapper.toResponseDto(updated);
         }
-        CartItem cartItem = new CartItem();
-        cartItem.setUserId(userId);
-        cartItem.setShopItem(shopItem);
-        cartItem.setQuantity(dto.getQuantity());
+        CartItem cartItem = cartItemMapper.toEntity(dto, userId, shopItem);
         CartItem saved = cartItemRepository.save(cartItem);
         log.info("Cart item saved: {}", saved.getId());
         return cartItemMapper.toResponseDto(saved);
