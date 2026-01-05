@@ -11,6 +11,7 @@ import com.example.veebilehekala.mapper.CustomerMapper;
 import com.example.veebilehekala.mapper.SignInRequestMapper;
 import com.example.veebilehekala.repository.RoleRepository;
 import com.example.veebilehekala.repository.SignInRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,6 +29,7 @@ public class SignupService {
     private final JwtTokenService jwtTokenService;
     private final RoleRepository roleRepository;
 
+    @Transactional
     public SignInRequestResponseDto addCustomer(SignInRequestDto signInRequestDto) {
         if (customerRepository.findByUsernameIgnoreCase(signInRequestDto.getUsername()).isPresent()) {
             throw new ApplicationException("Username already exists", 409);
