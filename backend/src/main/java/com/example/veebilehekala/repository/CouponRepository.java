@@ -6,6 +6,4 @@ import java.util.Optional;
 
 public interface CouponRepository extends JpaRepository<Coupon, Integer> {
     Optional<Coupon> findByCode(String code);
-    void deleteByCode(String code);
-    
 }

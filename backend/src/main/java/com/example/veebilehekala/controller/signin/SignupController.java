@@ -51,7 +51,6 @@ public class SignupController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Not authenticated");
         }
         String username = authentication.getName();
-
         ProfileResponseDto profileDto = signupService.getCurrentUser(username);
 
         return ResponseEntity.ok().body(profileDto);

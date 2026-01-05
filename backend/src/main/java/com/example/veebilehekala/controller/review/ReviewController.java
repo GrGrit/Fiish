@@ -48,6 +48,7 @@ public class ReviewController {
             summary = "Get my reviews",
             description = "Returns all reviews written by the authenticated user"
     )
+
     @ApiResponse(responseCode = "200", description = "Found and return reviews")
     public List<ReviewResponseDto> getMyReviews(Authentication authentication) {
         String username = authentication.getName();

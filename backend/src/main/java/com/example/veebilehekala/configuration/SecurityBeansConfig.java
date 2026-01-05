@@ -16,7 +16,7 @@ public class SecurityBeansConfig {
     @Bean
     public SecretKey jwtKey() {
         // This generates new key at startup
-        // All userser need to login again after server restart
+        // All users need to log in again after server restart
         // But you don't have to think about where to store secret
         return Jwts.SIG.HS256.key().build();
     }

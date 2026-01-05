@@ -114,7 +114,7 @@ const fetchOrders = async () => {
   }
   loading.value = true
   try {
-    const response = await apiClient.get(`/order/customer`, {
+    const response = await apiClient.get(`/order/me`, {
           headers: {
             Authorization: `Bearer ${token}`
           }

@@ -13,10 +13,7 @@ public interface OrderMapper {
 
     @Mapping(target = "customerName", source = "customer.username")
     @Mapping(target = "price", source = "totalPrice")
-    @Mapping(
-            target = "couponId",
-            expression = "java(order.getCoupon() != null ? order.getCoupon().getId() : null)"
-    )
+    @Mapping(target = "couponId", expression = "java(order.getCoupon() != null ? order.getCoupon().getId() : null)")
     @Mapping(target = "timestamp", source = "createdAt")
     OrderResponseDto toDto(Order order);
 
