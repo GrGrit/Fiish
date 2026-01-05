@@ -93,7 +93,7 @@ public class ShopItemService {
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Category with id " + shopItemDto.getCategoryId() + " not found"));
 
-        shopItemMapper.updateEntity(shopItemDto, category);
+        shopItem = shopItemMapper.updateEntity(shopItemDto, category, shopItem);
         ShopItem savedShopItem = shopItemRepository.save(shopItem);
         log.info("Shop item updated: {}", savedShopItem.getId());
         return shopItemMapper.mapToDto(savedShopItem);

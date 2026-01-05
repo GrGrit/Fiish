@@ -21,9 +21,11 @@ public interface ShopItemMapper {
     @Mapping(target = "name", source = "dto.name")
     ShopItem toEntity(ShopItemDto dto, Category category);
 
-    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "id", source = "shopItem.id")
     @Mapping(target = "category", source = "category")
-    @Mapping(target = "productUrl", ignore = true)
+    @Mapping(target = "productUrl", source = "shopItem.productUrl")
     @Mapping(target = "name", source = "dto.name")
-    ShopItem updateEntity(ShopItemDto dto, Category category);
+    @Mapping(target = "description", source = "dto.description")
+    @Mapping(target = "price", source = "dto.price")
+    ShopItem updateEntity(ShopItemDto dto, Category category, ShopItem shopItem);
 }
