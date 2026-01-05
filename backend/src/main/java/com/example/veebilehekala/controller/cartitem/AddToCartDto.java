@@ -10,5 +10,5 @@ public class AddToCartDto {
     @Schema(description = "Shop item id", example = "1")
     private Integer shopItemId;
     @Schema(description = "Quantity", example = "1")
-    private Integer quantity = 1;
+    private Integer quantity;
 }
