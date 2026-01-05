@@ -13,6 +13,7 @@ async logout() {
     this.user = null
     this.loaded = true
     localStorage.removeItem('user-token')
+    document.cookie = 'user-token=; Max-Age=0; path=/'
 }
 }
 )

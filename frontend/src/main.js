@@ -8,13 +8,14 @@ import { auth } from './stores/auth'
 
 
 async function bootstrap() {
+  const token = localStorage.getItem('user-token')
+  if (token) {
+    apiClient.defaults.headers.common['Authorization'] = 'Bearer ' + token
+  }
+
   try {
-    const res = await fetch('/api/me', { credentials: 'include' })
-    auth.user = res.ok ? await res.json() : null
-    const token = localStorage.getItem('user-token')
-    if (token) {
-        apiClient.defaults.headers.common['Authorization'] = 'Bearer ' + token
-    }
+    const res = await apiClient.get('/me', { withCredentials: true })
+    auth.user = res.data
   } catch (e) {
     auth.user = null
   } finally {
