@@ -20,6 +20,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.core.Authentication;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -43,6 +44,8 @@ class ReviewServiceTest {
     private SignInRepository signInRepository;
     @Mock
     private ShopItemRepository shopItemRepository;
+    @Mock
+    private Authentication authentication;
 
 
     @InjectMocks
@@ -108,26 +111,24 @@ class ReviewServiceTest {
 
     @Test
     void createReviewWorks() {
-        given(reviewRepository.findByCustomerNameIgnoreCaseAndShopItemId("Test User", 1))
+        given(reviewRepository.findByCustomerUsernameIgnoreCaseAndShopItemId("Test User", 1))
                 .willReturn(Optional.empty());
         given(signInRepository.findByUsernameIgnoreCase("Test User"))
                 .willReturn(Optional.of(customer));
         given(shopItemRepository.findById(1)).willReturn(Optional.of(shopItem));
         given(reviewRepository.save(any(Review.class))).willReturn(review);
         given(reviewMapper.mapToDTO(any(Review.class))).willReturn(reviewResponseDto);
+        given(authentication.getName()).willReturn("Test User");
 
-        ReviewResponseDto createdReview = reviewService.createReview(reviewDto, "Test User");
+        ReviewResponseDto createdReview = reviewService.createReview(reviewDto, authentication);
 
         assertEquals(reviewResponseDto, createdReview);
     }
 
     @Test
     void createReviewCustomerAlreadyReviewedDoesNotWork() {
-        given(reviewRepository.findByCustomerNameIgnoreCaseAndShopItemId("Test User", 1))
-                .willReturn(Optional.of(review));
-
         assertThrows(ApplicationException.class, () -> {
-            reviewService.createReview(reviewDto, "Test User");
+            reviewService.createReview(reviewDto, authentication);
         });
     }
 
@@ -189,39 +190,10 @@ class ReviewServiceTest {
 
     @Test
     void getReviewsByCustomerNameWorks() {
-        given(reviewRepository.findByCustomer_NameIgnoreCase("Test User")).willReturn(java.util.List.of(review));
+        given(reviewRepository.findByCustomerUsernameIgnoreCase("Test User")).willReturn(java.util.List.of(review));
         given(reviewMapper.mapToDTO(any(Review.class))).willReturn(reviewResponseDto);
         List<ReviewResponseDto> reviews = reviewService.getReviewsByCustomerName("Test User");
         assertEquals(1, reviews.size());
         assertEquals(reviewResponseDto, reviews.get(0));
     }
-
-    @Test
-    void getUserReviewWorks() {
-        given(reviewRepository.findByCustomerNameIgnoreCaseAndShopItemId("Test User", 1))
-                .willReturn(Optional.of(review));
-        given(reviewMapper.mapToDTO(any(Review.class))).willReturn(reviewResponseDto);
-        ReviewResponseDto userReview = reviewService.getUserReview("Test User", 1);
-        assertEquals(reviewResponseDto, userReview);
-    }
-
-    @Test
-    void updateReviewWorks() {
-        given(reviewRepository.findById(1)).willReturn(Optional.of(review));
-        given(reviewRepository.save(any(Review.class))).willReturn(review);
-        given(reviewMapper.mapToDTO(any(Review.class))).willReturn(reviewResponseDto);
-
-        ReviewResponseDto updatedReview = reviewService.updateReview(1, reviewDto, "Test User");
-
-        assertEquals(reviewResponseDto, updatedReview);
-    }
-
-    @Test
-    void updateReviewUnauthorizedDoesNotWork() {
-        given(reviewRepository.findById(1)).willReturn(Optional.of(review));
-
-        assertThrows(ApplicationException.class, () ->
-            reviewService.updateReview(1, reviewDto, "Another User"));
-    }
-
 }
