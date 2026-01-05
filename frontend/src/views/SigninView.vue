@@ -29,7 +29,7 @@ const addCustomer = async () => {
     alert("Signed in")
     router.push('/')
   } catch (err) {
-    const msg = err.response?.data?.message || err.response?.data?.error || 'Sign in failed';
+    const msg = err.response?.data?.message;
     alert(msg);
   }
 }
