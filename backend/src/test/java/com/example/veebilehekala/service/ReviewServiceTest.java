@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
@@ -34,14 +35,15 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(MockitoExtension.class)
 class ReviewServiceTest {
 
-    @Mock
-    private final ReviewMapper reviewMapper = new ReviewMapperImpl();
+    @Spy
+    private ReviewMapper reviewMapper = new ReviewMapperImpl();
     @Mock
     private ReviewRepository reviewRepository;
     @Mock
     private SignInRepository signInRepository;
     @Mock
     private ShopItemRepository shopItemRepository;
+
 
     @InjectMocks
     private ReviewService reviewService;
@@ -114,7 +116,7 @@ class ReviewServiceTest {
         given(reviewRepository.save(any(Review.class))).willReturn(review);
         given(reviewMapper.mapToDTO(any(Review.class))).willReturn(reviewResponseDto);
 
-        ReviewResponseDto createdReview = reviewService.createReview(reviewDto);
+        ReviewResponseDto createdReview = reviewService.createReview(reviewDto, "Test User");
 
         assertEquals(reviewResponseDto, createdReview);
     }
@@ -125,7 +127,7 @@ class ReviewServiceTest {
                 .willReturn(Optional.of(review));
 
         assertThrows(ApplicationException.class, () -> {
-            reviewService.createReview(reviewDto);
+            reviewService.createReview(reviewDto, "Test User");
         });
     }
 
