@@ -1,6 +1,7 @@
 <script setup>
 import apiClient from '@/services/api';
-import {reactive} from 'vue';
+import { auth } from '@/stores/auth';
+import { reactive } from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter()
@@ -18,6 +19,11 @@ const addCustomer = async () => {
     const token = response.data.token
     localStorage.setItem('user-token', token)
     apiClient.defaults.headers.common['Authorization'] = "Bearer " + token
+    
+    // Fetch user data to update auth.user
+    const userRes = await apiClient.get('/me', { withCredentials: true })
+    auth.user = userRes.data
+    
     Object.assign(newCustomer, {name: '', username: '', email: '', password: ''})
     alert("Signed in")
     await router.push('/')
