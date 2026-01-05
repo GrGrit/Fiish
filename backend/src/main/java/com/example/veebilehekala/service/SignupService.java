@@ -29,6 +29,12 @@ public class SignupService {
     private final RoleRepository roleRepository;
 
     public SignInRequestResponseDto addCustomer(SignInRequestDto signInRequestDto) {
+        if (customerRepository.findByUsernameIgnoreCase(signInRequestDto.getUsername()).isPresent()) {
+            throw new ApplicationException("Username already exists", 409);
+        }
+        if (customerRepository.findByEmailIgnoreCase(signInRequestDto.getEmail()).isPresent()) {
+            throw new ApplicationException("Email already exists", 409);
+        }
         Customer customer = customerMapper.mapToCustomer(signInRequestDto);
         customer.setPassword(passwordEncoder.encode(signInRequestDto.getPassword()));
         Role userRole = roleRepository.findByName("ROLE_USER")

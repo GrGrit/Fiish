@@ -40,11 +40,8 @@ const login = async () => {
     auth.loaded = true
     auth.user = null
 
-    if (err.response) {
-      alert(`Failed signin: ${err.response.data || err.response.statusText}`)
-    } else {
-      alert(`Failed signin: ${err.message}`)
-    }
+    const msg = err.response?.data?.message || err.response?.data?.error || 'Sign in failed';
+    alert(msg);
   }
 }
 

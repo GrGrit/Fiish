@@ -29,24 +29,18 @@ public class SignupController {
     @Operation(summary = "Signup", description = "Signup new user")
     @ApiResponse(responseCode = "200", description = "User signed up")
     public ResponseEntity<Object> addCustomer(@Valid @RequestBody SignInRequestDto signInRequestDto) {
-        try {
-            SignInRequestResponseDto response = signupService.addCustomer(signInRequestDto);
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(401).body("Something went wrong");
-        }
+        SignInRequestResponseDto response = signupService.addCustomer(signInRequestDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+
     }
 
     @PostMapping("public/login")
     @Operation(summary = "Login", description = "Login user")
     @ApiResponse(responseCode = "200", description = "User logged in")
     public ResponseEntity<Object> customerLogin(@Valid @RequestBody LoginRequestDto loginRequestDto) {
-        try {
-            SignInRequestResponseDto response = signupService.checkLogin(loginRequestDto);
-            return ResponseEntity.ok().body(response);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(401).body("Invalid username or password");
-        }
+        SignInRequestResponseDto response = signupService.checkLogin(loginRequestDto);
+        return ResponseEntity.ok().body(response);
+
     }
 
     @GetMapping("me")
