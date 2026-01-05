@@ -41,7 +41,7 @@ const fetchItems = async () => {
     } else {
       error.value = 'Failed to load cart'
     }
-  }finally {
+  } finally {
     loading.value = false
   }
 }
