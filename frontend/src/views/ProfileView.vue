@@ -77,7 +77,8 @@ const submitReview = async ({ rating, text }, item) => {
     reviewCount.value[item.shopItemId] = countRes.data
   } catch (err) {
     console.error('Error submitting review:', err);
-    alert('You have already added a review for this product or failed to submit review.');
+    const msg = err.response?.data?.message;
+    alert(msg);
   }
 };
 

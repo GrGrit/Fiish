@@ -29,19 +29,20 @@ public class ReviewService {
     private final SignInRepository signInRepository;
     private final ShopItemRepository shopItemRepository;
 
-    public ReviewResponseDto createReview(ReviewDto request, String username) {
+    public ReviewResponseDto createReview(ReviewDto request) {
 
-        // 1. Check for duplicates (one review per customer per product)
-        Optional<Review> exists = reviewRepository
-                .findByCustomerNameIgnoreCaseAndShopItemId(username, request.getShopItemId());
-
-        if (exists.isPresent()) {
-            throw new ApplicationException("Customer already reviewed this product", 409);
-        }
-
-        // 2. Load referenced entities
+        // 1. Load referenced entities
         Customer customer = signInRepository.findByUsernameIgnoreCase(request.getCustomerName())
                 .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+
+        // 2. Check for duplicates (one review per customer per product)
+        Optional<Review> exists = reviewRepository
+                .findByCustomerNameIgnoreCaseAndShopItemId(customer.getName(), request.getShopItemId());
+
+        if (exists.isPresent()) {
+            throw new ApplicationException("You have already reviewed this product.", 409);
+        }
 
         ShopItem shopItem = shopItemRepository.findById(request.getShopItemId())
                 .orElseThrow(() -> new RuntimeException("Shop item not found"));
@@ -50,6 +51,7 @@ public class ReviewService {
 
         reviewRepository.save(review);
         log.info("Review created: {} by customer: {}", review.getId(), customer.getName());
+
         return reviewMapper.mapToDTO(review);
     }
 
