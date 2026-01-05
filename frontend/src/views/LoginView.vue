@@ -53,7 +53,7 @@ const login = async () => {
 <template>
 <div class="login">
   <h2>Login</h2>
-  <form @submit.prevent="login">
+  <form @submit.prevent="login" class="form">
     <input v-model="customer.username" type="text" placeholder="username" required>
     <input v-model="customer.password" type="text" placeholder="password" required>
     <button type="submit">Login</button>
@@ -68,7 +68,17 @@ const login = async () => {
 <style scoped>
 
 .login {
-  padding-top: 10px;
+  padding-top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  gap: 10px;
 }
 
 </style>

@@ -25,6 +25,8 @@ import java.util.Optional;
 @Slf4j
 public class CartService {
 
+    private static final String NOTFOUNDMESSAGE = "Cart item not found";
+
     private final CartItemRepository cartItemRepository;
     private final ShopItemRepository shopItemRepository;
     private final SignInRepository signInRepository;
@@ -34,7 +36,7 @@ public class CartService {
     @Transactional
     public CartItemResponseDto addToCart(Long userId,AddToCartDto dto) {
         ShopItem shopItem = shopItemRepository.findById(dto.getShopItemId())
-                .orElseThrow(() -> new IllegalArgumentException("Shop item not found"));
+                .orElseThrow(() -> new IllegalArgumentException(NOTFOUNDMESSAGE));
 
         Optional<CartItem> existingItem = cartItemRepository
                 .findByUserIdAndShopItemId(userId, dto.getShopItemId());
@@ -63,7 +65,7 @@ public class CartService {
 
     public void deleteCartItem(Long userId ,Integer cartItemId) {
         CartItem item = cartItemRepository.findById(cartItemId)
-                .orElseThrow(() -> new IllegalArgumentException("Cart item not found"));
+                .orElseThrow(() -> new IllegalArgumentException(NOTFOUNDMESSAGE));
 
         if (!item.getUserId().equals(userId)) {
             throw new IllegalArgumentException("This item does not belong to you");
@@ -87,7 +89,7 @@ public class CartService {
 
     public CartItemResponseDto increaseQuantity(Long userId, Integer cartItemId) {
         CartItem item = cartItemRepository.findById(cartItemId)
-                .orElseThrow(() -> new IllegalArgumentException("Cart item not found"));
+                .orElseThrow(() -> new IllegalArgumentException(NOTFOUNDMESSAGE));
         if (!item.getUserId().equals(userId)) {
             throw new IllegalArgumentException("This item does not belong to you");
         }
@@ -100,7 +102,7 @@ public class CartService {
     @Transactional
     public CartItemResponseDto decreaseQuantity(Long userId, Integer cartItemId) {
         CartItem item = cartItemRepository.findById(cartItemId)
-                .orElseThrow(() -> new IllegalArgumentException("Cart item not found"));
+                .orElseThrow(() -> new IllegalArgumentException(NOTFOUNDMESSAGE));
         if (!item.getUserId().equals(userId)) {
             throw new IllegalArgumentException("This item does not belong to you");
         }

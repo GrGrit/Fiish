@@ -47,7 +47,7 @@ const addCustomer = async () => {
         Signin Form
       </h2>
 
-      <form @submit.prevent="addCustomer">
+      <form @submit.prevent="addCustomer" class="form">
         <input v-model="newCustomer.name" type="text" placeholder="name" required>
         <input v-model="newCustomer.username" type="text" placeholder="username" required>
         <input v-model="newCustomer.email" type="email" placeholder="email" required>
@@ -60,7 +60,17 @@ const addCustomer = async () => {
 <style scoped>
 
 .sign-in {
-  margin-top: 10px;
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  gap: 10px;
+
 }
 
 </style>
