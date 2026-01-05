@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -75,17 +74,6 @@ public class ReviewController {
     @ApiResponse(responseCode = "200", description = "Review count returned")
     public long getReviewAmountByShopItem(@PathVariable Integer shopItemId) {
         return reviewService.getCountByShopItem(shopItemId);
-    }
-
-    @PutMapping("/{id}")
-    @Operation(summary = "Update review", description = "Update an existing review")
-    @ApiResponse(responseCode = "200", description = "Review updated")
-    public ReviewResponseDto updateReview(
-            @PathVariable Integer id,
-            @RequestBody ReviewDto request,
-            Authentication authentication
-    ) {
-        return reviewService.updateReview(id, request, authentication.getName());
     }
 
     @DeleteMapping("/{id}")
