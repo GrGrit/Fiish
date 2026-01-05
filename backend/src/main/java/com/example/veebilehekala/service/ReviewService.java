@@ -33,7 +33,7 @@ public class ReviewService {
 
         // 1. Load referenced entities
         Customer customer = signInRepository.findByUsernameIgnoreCase(request.getCustomerName())
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new ApplicationException("Customer not found", 409));
 
 
         // 2. Check for duplicates (one review per customer per product)

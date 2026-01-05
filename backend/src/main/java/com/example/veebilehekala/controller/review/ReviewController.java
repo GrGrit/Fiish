@@ -58,7 +58,7 @@ public class ReviewController {
     @Operation( summary = "Get all reviews for a shop item",
             description = "Returns a list of all reviews written for the specified shop item.")
     @ApiResponse(responseCode = "200", description = "Found and return reviews")
-    public List<ReviewResponseDto> getReviewsByShopItem(@PathVariable Integer shopItemId) {
+    public List<ReviewResponseDto> getReviewsByShopItem( @PathVariable(required = true) Integer shopItemId) {
         return reviewService.getReviewsByShopItem(shopItemId);
     }
 

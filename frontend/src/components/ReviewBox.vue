@@ -37,6 +37,7 @@ const openReviewsPopup = async () => {
   loadingReviews.value = true
 
   try {
+    if (props.shopItemId == null) return;
     const res = await fetch(`/api/public/reviews/items/${props.shopItemId}`)
     reviews.value = await res.json()
   } catch (e) {

@@ -19,6 +19,7 @@ const activeTab = ref('orders')
 const loadReviewStatsForOrder = async (order) => {
   for (const item of order.items) {
     const shopItemId = item.shopItemId
+    if (shopItemId == null) return;
 
     // Already loaded → skip
     if (reviewAvg.value[shopItemId] !== undefined) continue
@@ -213,6 +214,7 @@ onMounted(() => {
                 <td>
                   {{ item.productName }}
                   <ReviewBox
+                      v-if="item.shopItemId !== null"
                       :rating="item.review?.rating"
                       :text="item.review?.text"
                       :review-avg="reviewAvg[item.shopItemId]"
@@ -222,6 +224,10 @@ onMounted(() => {
                       :shop-item-id="item.shopItemId"
                       @submit="payload => submitReview(payload, item)"
                   />
+
+                  <span v-else class="deleted-product-note">
+                    Product no longer available
+                  </span>
                 </td>
                 <td>{{ item.productCategory }}</td>
                 <td>{{ item.unitPrice }} €</td>
