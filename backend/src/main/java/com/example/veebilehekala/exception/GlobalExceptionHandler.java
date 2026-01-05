@@ -39,5 +39,4 @@ public class GlobalExceptionHandler {
                 500, "Internal server error", Instant.now());
         return ResponseEntity.status(500).body(error);
     }
-
 }

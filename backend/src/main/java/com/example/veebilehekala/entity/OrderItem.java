@@ -27,7 +27,7 @@ public class OrderItem {
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
     @ManyToOne
-    @JoinColumn(name = "shop_item_id", nullable = true)
+    @JoinColumn(name = "shop_item_id")
     private ShopItem shopItem;
 
     @Column(name = "name_snapshot")
@@ -39,6 +39,4 @@ public class OrderItem {
     @Column(name = "unit_price")
     private double unitPrice;
     private int quantity;
-
-
 }

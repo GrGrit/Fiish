@@ -19,6 +19,7 @@ const activeTab = ref('orders')
 const loadReviewStatsForOrder = async (order) => {
   for (const item of order.items) {
     const shopItemId = item.shopItemId
+    if (shopItemId == null) return;
 
     // Already loaded → skip
     if (reviewAvg.value[shopItemId] !== undefined) continue
@@ -77,10 +78,10 @@ const submitReview = async ({ rating, text }, item) => {
     reviewCount.value[item.shopItemId] = countRes.data
   } catch (err) {
     console.error('Error submitting review:', err);
-    alert('You have already added a review for this product or failed to submit review.');
+    const msg = err.response?.data?.message;
+    alert(msg);
   }
 };
-
 
 const fetchProfile = async () => {
   try {
@@ -97,14 +98,14 @@ const fetchProfile = async () => {
         }
     )
     profile.value = response.data
-    await fetchOrders(profile.value.username)
+    await fetchOrders()
   } catch (err) {
     error.value = 'Failed to load profile'
     console.error(err)
   }
 }
 
-const fetchOrders = async (username) => {
+const fetchOrders = async () => {
   const token = localStorage.getItem('user-token')
   if (!token) {
     isLoggedIn.value = false
@@ -112,7 +113,7 @@ const fetchOrders = async (username) => {
   }
   loading.value = true
   try {
-    const response = await apiClient.get(`/order/customer`, {
+    const response = await apiClient.get(`/order/me`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -182,7 +183,6 @@ onMounted(() => {
               :key="order.id"
               class="order_card"
           >
-            <!-- your existing order UI stays EXACTLY the same -->
             <div class="order_summary" @click="toggleOrder(order.id)">
               <div>
                 <h3>Order #{{ order.id }}</h3>
@@ -213,6 +213,7 @@ onMounted(() => {
                 <td>
                   {{ item.productName }}
                   <ReviewBox
+                      v-if="item.shopItemId !== null"
                       :rating="item.review?.rating"
                       :text="item.review?.text"
                       :review-avg="reviewAvg[item.shopItemId]"
@@ -222,6 +223,10 @@ onMounted(() => {
                       :shop-item-id="item.shopItemId"
                       @submit="payload => submitReview(payload, item)"
                   />
+
+                  <span v-else class="deleted-product-note">
+                    Product no longer available
+                  </span>
                 </td>
                 <td>{{ item.productCategory }}</td>
                 <td>{{ item.unitPrice }} €</td>
@@ -243,11 +248,9 @@ onMounted(() => {
       </div>
     </div>
   </div>
-
 </template>
 
 <style scoped>
-
 
 .profile-tabs {
   display: flex;
@@ -268,7 +271,6 @@ onMounted(() => {
   color: white;
   border-color: #006994;
 }
-
 
 .order_summary {
   cursor: pointer;

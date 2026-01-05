@@ -32,7 +32,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
 @ExtendWith(MockitoExtension.class)
-public class SignUpServiceTest {
+class SignUpServiceTest {
 
     @Mock
     private  SignInRepository customerRepository;

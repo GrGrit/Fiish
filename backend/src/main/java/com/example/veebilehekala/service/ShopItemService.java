@@ -67,7 +67,6 @@ public class ShopItemService {
                 .toList();
     }
 
-
     public void deleteShopItem(Integer id) {
         if (!shopItemRepository.existsById(id)) {
             throw new EntityNotFoundException("Item with id " + id + " does not exist");
@@ -80,32 +79,21 @@ public class ShopItemService {
         Category category = categoryRepository.findById(shopItemDto.getCategoryId())
                 .orElseThrow(() -> new EntityNotFoundException("Category not found with id: " + shopItemDto.getCategoryId()));
 
-        ShopItem shopItem = new ShopItem();
-        shopItem.setName(shopItemDto.getName());
-        shopItem.setDescription(shopItemDto.getDescription());
-        shopItem.setPrice(shopItemDto.getPrice());
-        shopItem.setCategory(category);
-        shopItem.setProductUrl(shopItemDto.getProductUrl());
-
-        ShopItem savedShopItem = shopItemRepository.save(shopItem);
-        log.info("Shop item created: {}", savedShopItem.getId());
-
-        return shopItemMapper.mapToDto(savedShopItem);
+        ShopItem shopItem = shopItemMapper.toEntity(shopItemDto, category);
+        ShopItem saved = shopItemRepository.save(shopItem);
+        log.info("Shop item created: {}", saved.getId());
+        return shopItemMapper.mapToDto(saved);
     }
 
     public ShopItemResponseDto updateShopItem(Integer id, ShopItemDto shopItemDto) {
-
         ShopItem shopItem = shopItemRepository.findById(id)
                 .orElseThrow(EntityNotFoundException::new);
-        shopItem.setName(shopItemDto.getName());
-        shopItem.setDescription(shopItemDto.getDescription());
-        shopItem.setPrice(shopItemDto.getPrice());
 
         Category category = categoryRepository.findById(shopItemDto.getCategoryId())
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Category with id " + shopItemDto.getCategoryId() + " not found"));
 
-        shopItem.setCategory(category);
+        shopItem = shopItemMapper.updateEntity(shopItemDto, category, shopItem);
         ShopItem savedShopItem = shopItemRepository.save(shopItem);
         log.info("Shop item updated: {}", savedShopItem.getId());
         return shopItemMapper.mapToDto(savedShopItem);

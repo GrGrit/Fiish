@@ -11,7 +11,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -54,7 +53,7 @@ class ReviewControllerTest extends AbstractIntegrationTest{
     @Test
     void getMyReviewsWorks() throws Exception {
         mvc.perform(get("/api/public/reviews/me")
-                .with(user("Administrator").roles("USER"))
+                .with(user("admin").roles("USER"))
         )
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
@@ -84,32 +83,13 @@ class ReviewControllerTest extends AbstractIntegrationTest{
     }
 
     @Test
-    void updateReviewWorks() throws Exception {
-        mvc.perform(put("/api/public/reviews/1")
-                .with(user("Administrator").roles("USER"))
-                .contentType("application/json")
-                .content("""
-                        {
-                            "customerName": "Administrator",
-                            "shopItemId": 1,
-                            "rating": 4,
-                            "comment": "Good product!!!"
-                        }
-                        """)
-        )
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rating").value(4))
-                .andExpect(jsonPath("$.comment").value("Good product!!!"));
-    }
-
-    @Test
     void getMyReviewForItemWorks() throws Exception {
-        mvc.perform(get("/api/public/reviews/me/1")
-                .with(user("Administrator").roles("USER"))
+        mvc.perform(get("/api/public/reviews/items/1")
+                .with(user("admin").roles("USER"))
         )
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.customerName").value("Administrator"))
-                .andExpect(jsonPath("$.shopItemId").value(1));
+                .andExpect(jsonPath("$.[0].customerName").value("Administrator"))
+                .andExpect(jsonPath("$.[0].shopItemId").value(1));
     }
 
     @Test

@@ -37,7 +37,8 @@ const openReviewsPopup = async () => {
   loadingReviews.value = true
 
   try {
-    const res = await fetch(`/api/reviews/items/${props.shopItemId}`)
+    if (props.shopItemId == null) return;
+    const res = await fetch(`/api/public/reviews/items/${props.shopItemId}`)
     reviews.value = await res.json()
   } catch (e) {
     console.error('Failed to load reviews', e)
@@ -187,7 +188,6 @@ const submit = () => {
   border-radius: 6px;
   cursor: pointer;
 }
-
 
 .review-info {
   font-size: 13px;

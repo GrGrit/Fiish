@@ -39,7 +39,7 @@ class OrderControllerTest extends AbstractIntegrationTest{
 
     @Test
     void getOrdersByCustomerWorks() throws Exception {
-        mvc.perform(get("/api/order/customer")
+        mvc.perform(get("/api/order/me")
                         .with(user("admin").roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].customerName").value("admin"));

@@ -26,9 +26,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
-public class ShopItemServiceTest {
+class ShopItemServiceTest {
 
     @Spy
     private final ShopItemMapper shopItemMapper = new ShopItemMapperImpl();
@@ -102,6 +103,8 @@ public class ShopItemServiceTest {
         given(shopItemRepository.existsById(1)).willReturn(true);
 
         shopItemService.deleteShopItem(1);
+
+        verify(shopItemRepository).deleteById(1);
     }
 
     @Test

@@ -1,7 +1,7 @@
 <script setup>
 import ShopItemCard from "@/components/ShopItemCard.vue";
 import apiClient from '@/services/api';
-import { computed, onMounted, ref } from 'vue';
+import {onMounted, ref } from 'vue';
 
 const items = ref([])
 const loading = ref(false)
@@ -41,7 +41,7 @@ const fetchItems = async () => {
     } else {
       error.value = 'Failed to load cart'
     }
-  }finally {
+  } finally {
     loading.value = false
   }
 }
@@ -234,11 +234,9 @@ onMounted(() => {
         </router-link>
       </div>
 
-      <div v-else-if="loading" class="loading">
-        <h1>Loading your cart</h1>
-      </div>
+      <div v-if="isLoggedIn">
 
-      <div v-else-if="items.length > 0">
+        <div v-if="items.length > 0">
 
         <div class="cart-items">
           <ShopItemCard
@@ -313,6 +311,7 @@ onMounted(() => {
       </div>
   </div>
     </div>
+  </div>
 </template>
 
 <style scoped>

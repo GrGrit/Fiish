@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class CartServiceTest {
@@ -155,6 +156,7 @@ class CartServiceTest {
         // when
         cartService.deleteCartItem(1L, 1);
         // then
+        verify(cartItemRepository).delete(cartItem);
     }
 
     @Test
@@ -172,6 +174,7 @@ class CartServiceTest {
         // when
         cartService.clearCart(1L);
         // then
+        verify(cartItemRepository).deleteByUserId(userId);
     }
 
     @Test
@@ -179,8 +182,8 @@ class CartServiceTest {
         // given
         given(signInRepository.findByUsernameIgnoreCase("testuser")).willReturn(Optional.of(customer));
         // when
-        Long userId = cartService.getUserIdFromAuth(new org.springframework.security.authentication.UsernamePasswordAuthenticationToken("testuser", "password"));
+        Long id = cartService.getUserIdFromAuth(new org.springframework.security.authentication.UsernamePasswordAuthenticationToken("testuser", "password"));
         // then
-        assertEquals(1L, userId);
+        assertEquals(1L, id);
     }
 }

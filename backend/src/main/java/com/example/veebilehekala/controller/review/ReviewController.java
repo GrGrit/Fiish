@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -32,8 +31,8 @@ public class ReviewController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create review", description = "Create new review")
     @ApiResponse(responseCode = "201", description = "Review created")
-    public ReviewResponseDto createReview(@Valid @RequestBody ReviewDto request) {
-        return reviewService.createReview(request);
+    public ReviewResponseDto createReview(@Valid @RequestBody ReviewDto request, Authentication authentication) {
+        return reviewService.createReview(request, authentication);
     }
 
     @GetMapping
@@ -48,6 +47,7 @@ public class ReviewController {
             summary = "Get my reviews",
             description = "Returns all reviews written by the authenticated user"
     )
+
     @ApiResponse(responseCode = "200", description = "Found and return reviews")
     public List<ReviewResponseDto> getMyReviews(Authentication authentication) {
         String username = authentication.getName();
@@ -58,7 +58,7 @@ public class ReviewController {
     @Operation( summary = "Get all reviews for a shop item",
             description = "Returns a list of all reviews written for the specified shop item.")
     @ApiResponse(responseCode = "200", description = "Found and return reviews")
-    public List<ReviewResponseDto> getReviewsByShopItem(@PathVariable Integer shopItemId) {
+    public List<ReviewResponseDto> getReviewsByShopItem( @PathVariable(required = true) Integer shopItemId) {
         return reviewService.getReviewsByShopItem(shopItemId);
     }
 
@@ -74,27 +74,6 @@ public class ReviewController {
     @ApiResponse(responseCode = "200", description = "Review count returned")
     public long getReviewAmountByShopItem(@PathVariable Integer shopItemId) {
         return reviewService.getCountByShopItem(shopItemId);
-    }
-
-    @PutMapping("/{id}")
-    @Operation(summary = "Update review", description = "Update an existing review")
-    @ApiResponse(responseCode = "200", description = "Review updated")
-    public ReviewResponseDto updateReview(
-            @PathVariable Integer id,
-            @RequestBody ReviewDto request,
-            Authentication authentication
-    ) {
-        return reviewService.updateReview(id, request, authentication.getName());
-    }
-
-    @GetMapping("/me/{shopItemId}")
-    @Operation(summary = "Get review", description = "Get my review for a specific shop item")
-    @ApiResponse(responseCode = "200", description = "Review")
-    public ReviewResponseDto getMyReviewForItem(
-            @PathVariable Integer shopItemId,
-            Authentication authentication
-    ) {
-        return reviewService.getUserReview(authentication.getName(), shopItemId);
     }
 
     @DeleteMapping("/{id}")

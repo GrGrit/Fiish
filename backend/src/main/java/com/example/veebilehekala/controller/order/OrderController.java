@@ -41,7 +41,7 @@ public class OrderController {
         return orderService.getOrderById(id);
     }
 
-    @GetMapping("/customer")
+    @GetMapping("/me")
     @Operation(summary = "Purchase history", description = "Get all orders for a customer")
     @ApiResponse(responseCode = "200", description = "Orders returned")
     public List<OrderResponseDto> getOrdersByCustomer(Authentication authentication) {

@@ -1,16 +1,9 @@
 <script setup>
 import apiClient from '@/services/api';
-import { onMounted, reactive, ref } from 'vue';
+import {reactive} from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter()
-
-const customers = ref([])
-const error = ref(null)
-const loading = ref(false)
-
-onMounted( () => {
-})
 
 const newCustomer = reactive({
   name: '',
@@ -27,19 +20,14 @@ const addCustomer = async () => {
     apiClient.defaults.headers.common['Authorization'] = "Bearer " + token
     Object.assign(newCustomer, {name: '', username: '', email: '', password: ''})
     alert("Signed in")
-    router.push('/')
+    await router.push('/')
   } catch (err) {
-    if (err.response) {
-      alert(`Failed signin: ${err.response.data}`)
-    } else {
-      alert(`Failed signin: ${err.message}`)
-    }
+    const msg = err.response?.data?.message;
+    alert(msg);
   }
 }
 
 </script>
-
-
 
 <template>
   <div class="sign-in">
@@ -52,7 +40,7 @@ const addCustomer = async () => {
         <input v-model="newCustomer.username" type="text" placeholder="username" required>
         <input v-model="newCustomer.email" type="email" placeholder="email" required>
         <input v-model="newCustomer.password" type="text" placeholder="password" required>
-        <button type="submit">Signin</button>
+        <button type="submit">Sign-in</button>
       </form>
   </div>
 </template>
@@ -70,7 +58,6 @@ const addCustomer = async () => {
   flex-direction: column;
   width: 300px;
   gap: 10px;
-
 }
 
 </style>

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { auth } from '@/stores/auth';
 import { computed } from 'vue';
 

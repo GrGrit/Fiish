@@ -10,7 +10,11 @@ const fetchMyReviews = async () => {
   loading.value = true
   error.value = null
   try {
-    const res = await apiClient.get('/public/reviews/me')
+    const res = await apiClient.get('/public/reviews/me', {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('user-token')}`
+      }
+    })
     reviews.value = res.data
   } catch (err) {
     error.value = 'Failed to load reviews'
@@ -39,10 +43,6 @@ onMounted(fetchMyReviews)
           :key="r.id"
           class="review-card"
       >
-        <strong class="product-name">
-          {{ r.shopItemName }}
-        </strong>
-
         <div class="stars">
           ⭐ {{ r.rating }}
         </div>
@@ -70,8 +70,4 @@ onMounted(fetchMyReviews)
   border-radius: 6px;
 }
 
-.view-link {
-  font-size: 13px;
-  color: #006994;
-}
 </style>
