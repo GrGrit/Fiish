@@ -116,18 +116,17 @@ class ReviewServiceTest {
         given(reviewRepository.save(any(Review.class))).willReturn(review);
         given(reviewMapper.mapToDTO(any(Review.class))).willReturn(reviewResponseDto);
 
-        ReviewResponseDto createdReview = reviewService.createReview(reviewDto, "Test User");
+        ReviewResponseDto createdReview = reviewService.createReview(reviewDto);
 
         assertEquals(reviewResponseDto, createdReview);
     }
 
     @Test
     void createReviewCustomerAlreadyReviewedDoesNotWork() {
-        given(reviewRepository.findByCustomerNameIgnoreCaseAndShopItemId("Test User", 1))
-                .willReturn(Optional.of(review));
+
 
         assertThrows(ApplicationException.class, () -> {
-            reviewService.createReview(reviewDto, "Test User");
+            reviewService.createReview(reviewDto);
         });
     }
 
