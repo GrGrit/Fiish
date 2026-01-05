@@ -57,15 +57,7 @@ public class OrderService {
 
         for (CartItem cartItem : cartItems) {
             ShopItem shopItem = cartItem.getShopItem();
-
-            OrderItem orderItem = new OrderItem();
-            orderItem.setOrder(order);
-            orderItem.setShopItem(shopItem);
-            orderItem.setProductName(shopItem.getName());
-            orderItem.setProductCategory(shopItem.getCategory().getName());
-            orderItem.setUnitPrice(shopItem.getPrice());
-            orderItem.setQuantity(cartItem.getQuantity());
-
+            OrderItem orderItem = orderMapper.toEntity(order, shopItem, cartItem);
             order.getItems().add(orderItem);
 
             total += shopItem.getPrice() * cartItem.getQuantity();
