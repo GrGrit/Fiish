@@ -108,7 +108,7 @@ class ReviewServiceTest {
 
     @Test
     void createReviewWorks() {
-        given(reviewRepository.findByCustomerUsernameIgnoreCaseAndShopItemId("Test User", 1))
+        given(reviewRepository.findByCustomerNameIgnoreCaseAndShopItemId("Test User", 1))
                 .willReturn(Optional.empty());
         given(signInRepository.findByUsernameIgnoreCase("Test User"))
                 .willReturn(Optional.of(customer));
@@ -123,7 +123,7 @@ class ReviewServiceTest {
 
     @Test
     void createReviewCustomerAlreadyReviewedDoesNotWork() {
-        given(reviewRepository.findByCustomerUsernameIgnoreCaseAndShopItemId("Test User", 1))
+        given(reviewRepository.findByCustomerNameIgnoreCaseAndShopItemId("Test User", 1))
                 .willReturn(Optional.of(review));
 
         assertThrows(ApplicationException.class, () -> {
@@ -189,7 +189,7 @@ class ReviewServiceTest {
 
     @Test
     void getReviewsByCustomerNameWorks() {
-        given(reviewRepository.findByCustomerUsernameIgnoreCase("Test User")).willReturn(java.util.List.of(review));
+        given(reviewRepository.findByCustomer_NameIgnoreCase("Test User")).willReturn(java.util.List.of(review));
         given(reviewMapper.mapToDTO(any(Review.class))).willReturn(reviewResponseDto);
         List<ReviewResponseDto> reviews = reviewService.getReviewsByCustomerName("Test User");
         assertEquals(1, reviews.size());
@@ -198,7 +198,7 @@ class ReviewServiceTest {
 
     @Test
     void getUserReviewWorks() {
-        given(reviewRepository.findByCustomerUsernameIgnoreCaseAndShopItemId("Test User", 1))
+        given(reviewRepository.findByCustomerNameIgnoreCaseAndShopItemId("Test User", 1))
                 .willReturn(Optional.of(review));
         given(reviewMapper.mapToDTO(any(Review.class))).willReturn(reviewResponseDto);
         ReviewResponseDto userReview = reviewService.getUserReview("Test User", 1);
