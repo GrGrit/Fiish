@@ -23,5 +23,5 @@ public interface ShopItemMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "category", source = "category")
     @Mapping(target = "productUrl", ignore = true)
-    ShopItem updateEntity(ShopItemDto dto, Category category);
+    void updateEntity(ShopItemDto dto, Category category);
 }

@@ -67,7 +67,6 @@ public class ShopItemService {
                 .toList();
     }
 
-
     public void deleteShopItem(Integer id) {
         if (!shopItemRepository.existsById(id)) {
             throw new EntityNotFoundException("Item with id " + id + " does not exist");
@@ -87,7 +86,6 @@ public class ShopItemService {
     }
 
     public ShopItemResponseDto updateShopItem(Integer id, ShopItemDto shopItemDto) {
-
         ShopItem shopItem = shopItemRepository.findById(id)
                 .orElseThrow(EntityNotFoundException::new);
 
