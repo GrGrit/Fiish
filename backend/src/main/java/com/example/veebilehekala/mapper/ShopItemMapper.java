@@ -1,5 +1,6 @@
 package com.example.veebilehekala.mapper;
 
+import com.example.veebilehekala.controller.shopitem.ShopItemDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -13,4 +14,8 @@ public interface ShopItemMapper {
     @Mapping(source = "category.id", target = "categoryId")
     @Mapping(source = "category.name", target = "categoryName")
     ShopItemResponseDto mapToDto(ShopItem shopItem);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "category", ignore = true)
+    ShopItem toEntity(ShopItemDto dto);
 }

@@ -80,17 +80,11 @@ public class ShopItemService {
         Category category = categoryRepository.findById(shopItemDto.getCategoryId())
                 .orElseThrow(() -> new EntityNotFoundException("Category not found with id: " + shopItemDto.getCategoryId()));
 
-        ShopItem shopItem = new ShopItem();
-        shopItem.setName(shopItemDto.getName());
-        shopItem.setDescription(shopItemDto.getDescription());
-        shopItem.setPrice(shopItemDto.getPrice());
+        ShopItem shopItem = shopItemMapper.toEntity(shopItemDto);
         shopItem.setCategory(category);
-        shopItem.setProductUrl(shopItemDto.getProductUrl());
-
-        ShopItem savedShopItem = shopItemRepository.save(shopItem);
-        log.info("Shop item created: {}", savedShopItem.getId());
-
-        return shopItemMapper.mapToDto(savedShopItem);
+        ShopItem saved = shopItemRepository.save(shopItem);
+        log.info("Shop item created: {}", saved.getId());
+        return shopItemMapper.mapToDto(saved);
     }
 
     public ShopItemResponseDto updateShopItem(Integer id, ShopItemDto shopItemDto) {
