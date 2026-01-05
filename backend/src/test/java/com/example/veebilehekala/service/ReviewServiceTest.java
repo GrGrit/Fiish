@@ -29,6 +29,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class ReviewServiceTest {
@@ -174,6 +175,7 @@ class ReviewServiceTest {
         reviewService.deleteReview(1);
 
         // No exception means success
+        verify(reviewRepository).deleteById(1);
     }
 
     @Test

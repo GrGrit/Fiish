@@ -2,7 +2,6 @@ package com.example.veebilehekala.service;
 
 import com.example.veebilehekala.controller.order.CreateOrderDto;
 import com.example.veebilehekala.controller.order.OrderResponseDto;
-import com.example.veebilehekala.controller.orderitem.CreateOrderItemDto;
 import com.example.veebilehekala.controller.orderitem.OrderItemResponseDto;
 import com.example.veebilehekala.entity.CartItem;
 import com.example.veebilehekala.entity.Category;
@@ -39,7 +38,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 @ExtendWith(MockitoExtension.class)
-public class OrderServiceTest {
+class OrderServiceTest {
 
     @Mock
     private  OrderRepository ordersRepository;
@@ -67,9 +66,7 @@ public class OrderServiceTest {
     private CartItem cartItem;
     private ShopItem shopItem;
     private OrderItemResponseDto orderItemResponseDto;
-    private CreateOrderItemDto createOrderItemDto;
     private Order order2;
-    private String token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huLmRvZSIsImlhdCI6MTY4MjY1NzIyMiwiZXhwIjoxNjgyNjU3NTgyfQ.e9I62R2iXwPwNQoYsV4u2B-tDxXbU-tU8ZJHnQVHkM";
 
 
     @BeforeEach
@@ -154,12 +151,6 @@ public class OrderServiceTest {
                 .userId(1L)
                 .quantity(2)
                 .build();
-
-        createOrderItemDto = CreateOrderItemDto.builder()
-                .shopItemId(1)
-                .quantity(1)
-                .build();
-
     }
 
     @Test
