@@ -32,8 +32,9 @@ public class ReviewController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create review", description = "Create new review")
     @ApiResponse(responseCode = "201", description = "Review created")
-    public ReviewResponseDto createReview(@Valid @RequestBody ReviewDto request) {
-        return reviewService.createReview(request);
+    public ReviewResponseDto createReview(@Valid @RequestBody ReviewDto request, Authentication authentication) {
+        String username = authentication.getName(); // ← this is the logged-in user
+        return reviewService.createReview(request, username);
     }
 
     @GetMapping

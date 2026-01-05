@@ -12,7 +12,7 @@ public interface ReviewRepository extends JpaRepository<Review, Integer> {
     List<Review> findByShopItemId(Integer shopItemId);
     List<Review> findByCustomerId(Integer customerId);
     // So that there's only one review per customer on a product
-    Optional<Review> findByCustomerNameAndShopItemId(String customerName, Integer shopItemId);
+    Optional<Review> findByCustomerNameIgnoreCaseAndShopItemId(String customerName, Integer shopItemId);
     @Query("""
     SELECT COALESCE(AVG(r.rating), 0)
     FROM Review r
