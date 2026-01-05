@@ -37,7 +37,7 @@ const openReviewsPopup = async () => {
   loadingReviews.value = true
 
   try {
-    const res = await fetch(`/api/reviews/items/${props.shopItemId}`)
+    const res = await fetch(`/api/public/reviews/items/${props.shopItemId}`)
     reviews.value = await res.json()
   } catch (e) {
     console.error('Failed to load reviews', e)
