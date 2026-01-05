@@ -98,14 +98,14 @@ const fetchProfile = async () => {
         }
     )
     profile.value = response.data
-    await fetchOrders(profile.value.username)
+    await fetchOrders()
   } catch (err) {
     error.value = 'Failed to load profile'
     console.error(err)
   }
 }
 
-const fetchOrders = async (username) => {
+const fetchOrders = async () => {
   const token = localStorage.getItem('user-token')
   if (!token) {
     isLoggedIn.value = false
@@ -183,7 +183,6 @@ onMounted(() => {
               :key="order.id"
               class="order_card"
           >
-            <!-- your existing order UI stays EXACTLY the same -->
             <div class="order_summary" @click="toggleOrder(order.id)">
               <div>
                 <h3>Order #{{ order.id }}</h3>
