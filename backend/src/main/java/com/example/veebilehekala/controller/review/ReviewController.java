@@ -32,8 +32,8 @@ public class ReviewController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create review", description = "Create new review")
     @ApiResponse(responseCode = "201", description = "Review created")
-    public ReviewResponseDto createReview(@Valid @RequestBody ReviewDto request) {
-        return reviewService.createReview(request);
+    public ReviewResponseDto createReview(@Valid @RequestBody ReviewDto request, Authentication authentication) {
+        return reviewService.createReview(request, authentication);
     }
 
     @GetMapping
@@ -85,16 +85,6 @@ public class ReviewController {
             Authentication authentication
     ) {
         return reviewService.updateReview(id, request, authentication.getName());
-    }
-
-    @GetMapping("/me/{shopItemId}")
-    @Operation(summary = "Get review", description = "Get my review for a specific shop item")
-    @ApiResponse(responseCode = "200", description = "Review")
-    public ReviewResponseDto getMyReviewForItem(
-            @PathVariable Integer shopItemId,
-            Authentication authentication
-    ) {
-        return reviewService.getUserReview(authentication.getName(), shopItemId);
     }
 
     @DeleteMapping("/{id}")

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import com.example.veebilehekala.controller.review.ReviewDto;
@@ -29,16 +30,15 @@ public class ReviewService {
     private final SignInRepository signInRepository;
     private final ShopItemRepository shopItemRepository;
 
-    public ReviewResponseDto createReview(ReviewDto request) {
+    public ReviewResponseDto createReview(ReviewDto request, Authentication authentication) {
 
         // 1. Load referenced entities
         Customer customer = signInRepository.findByUsernameIgnoreCase(request.getCustomerName())
                 .orElseThrow(() -> new ApplicationException("Customer not found", 409));
 
-
         // 2. Check for duplicates (one review per customer per product)
         Optional<Review> exists = reviewRepository
-                .findByCustomerNameIgnoreCaseAndShopItemId(customer.getName(), request.getShopItemId());
+                .findByCustomerUsernameIgnoreCaseAndShopItemId(authentication.getName(), request.getShopItemId());
 
         if (exists.isPresent()) {
             throw new ApplicationException("You have already reviewed this product.", 409);
@@ -88,18 +88,12 @@ public class ReviewService {
     }
 
     public List<ReviewResponseDto> getReviewsByCustomerName(String username) {
+        log.info("username {}", username);
         return reviewRepository
-                .findByCustomer_NameIgnoreCase(username)
+                .findByCustomerUsernameIgnoreCase(username)
                 .stream()
                 .map(reviewMapper::mapToDTO)
                 .toList();
-    }
-
-    public ReviewResponseDto getUserReview(String username, Integer shopItemId) {
-        return reviewRepository
-                .findByCustomerNameIgnoreCaseAndShopItemId(username, shopItemId)
-                .map(reviewMapper::mapToDTO)
-                .orElse(null);
     }
 
     public ReviewResponseDto updateReview(

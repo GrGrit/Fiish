@@ -10,9 +10,8 @@ import java.util.Optional;
 
 public interface ReviewRepository extends JpaRepository<Review, Integer> {
     List<Review> findByShopItemId(Integer shopItemId);
-    List<Review> findByCustomerId(Integer customerId);
     // So that there's only one review per customer on a product
-    Optional<Review> findByCustomerNameIgnoreCaseAndShopItemId(String customerName, Integer shopItemId);
+    Optional<Review> findByCustomerUsernameIgnoreCaseAndShopItemId(String customerName, Integer shopItemId);
     @Query("""
     SELECT COALESCE(AVG(r.rating), 0)
     FROM Review r
@@ -20,6 +19,5 @@ public interface ReviewRepository extends JpaRepository<Review, Integer> {
 """)
     double findAverageRatingByShopItemId(@Param("shopItemId") Integer shopItemId);
     long countByShopItemId(Integer shopItemId);
-    List<Review> findByCustomer_NameIgnoreCase(String name);
-
+    List<Review> findByCustomerUsernameIgnoreCase(String customerName);
 }
