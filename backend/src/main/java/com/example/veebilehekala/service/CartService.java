@@ -60,6 +60,7 @@ public class CartService {
                 .toList();
     }
 
+    @Transactional
     public void deleteCartItem(Long userId ,Integer cartItemId) {
         CartItem item = cartItemRepository.findById(cartItemId)
                 .orElseThrow(() -> new IllegalArgumentException(NOTFOUNDMESSAGE));
@@ -84,6 +85,7 @@ public class CartService {
                 .getId();
     }
 
+    @Transactional
     public CartItemResponseDto increaseQuantity(Long userId, Integer cartItemId) {
         CartItem item = cartItemRepository.findById(cartItemId)
                 .orElseThrow(() -> new IllegalArgumentException(NOTFOUNDMESSAGE));
