@@ -189,7 +189,6 @@ const submit = () => {
   cursor: pointer;
 }
 
-
 .review-info {
   font-size: 13px;
   color: #374151;

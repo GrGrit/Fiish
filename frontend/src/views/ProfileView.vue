@@ -83,7 +83,6 @@ const submitReview = async ({ rating, text }, item) => {
   }
 };
 
-
 const fetchProfile = async () => {
   try {
     const token = localStorage.getItem('user-token')
@@ -249,11 +248,9 @@ onMounted(() => {
       </div>
     </div>
   </div>
-
 </template>
 
 <style scoped>
-
 
 .profile-tabs {
   display: flex;
@@ -274,7 +271,6 @@ onMounted(() => {
   color: white;
   border-color: #006994;
 }
-
 
 .order_summary {
   cursor: pointer;

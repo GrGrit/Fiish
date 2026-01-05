@@ -47,8 +47,4 @@ function emitRange() {
   gap: 10px;
   margin-bottom: 20px;
 }
-
-.sort-bar {
-  margin: 10px;
-}
 </style>

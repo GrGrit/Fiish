@@ -115,7 +115,8 @@ const addShopItem = async () => {
     Object.assign(newShopItem.value, {name: '', description: '', price: null, categoryId: null, productUrl: ''})
     alert('Shop item added successfully!');
   } catch (e) {
-    alert('Something went veeery wrong!')
+    console.error('Failed to add shop item', e);
+    alert('Something went very wrong!')
   }
 }
 
